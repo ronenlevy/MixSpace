@@ -17,9 +17,7 @@ MainComponent::MainComponent() : testBubble (initialBubbleState)
     setSize(900, 600);
 
     addAndMakeVisible(testBubble);
-
     loadBackgroundImage();
-
     formatManager.registerBasicFormats();
     loadFirstWavFileFound();
 

@@ -5,12 +5,6 @@ BubbleComponent::BubbleComponent(BubbleState& statee): state (statee)
     setSize (140, 140);
 }
 
-void BubbleComponent::setState (const BubbleState& newState)
-{
-    state = newState;
-    repaint();
-}
-
 void BubbleComponent::paint (juce::Graphics& g)
 {
     if (state.getIsVisible()) {

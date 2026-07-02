@@ -12,8 +12,6 @@ class BubbleComponent : public juce::Component
 public:
     BubbleComponent(BubbleState& newState);
 
-    void setState (const BubbleState& newState);
-
     void paint (juce::Graphics& g) override;
 
     void resized() override;
