@@ -32,6 +32,12 @@ set(SourceFiles
         Source/Main.cpp
         Source/MainComponent.h
         Source/MainComponent.cpp
+        Source/UI/BubbleComponent.h
+        Source/UI/BubbleComponent.cpp
+        Source/Models/BubbleState.h
+        Source/Models/BubbleState.cpp
+        Source/Constants/FileNames.h
+        Source/SpatialMapping/FrequencyBands.h
 )
 
 # Change these to your own preferences
