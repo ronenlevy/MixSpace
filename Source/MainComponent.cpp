@@ -15,12 +15,10 @@ namespace
 MainComponent::MainComponent() : testBubble (initialBubbleState)
 {
     setSize(900, 600);
-    loadBackgroundImage();
-
-    BubbleState state;
-    testBubble.setState(state);
 
     addAndMakeVisible(testBubble);
+
+    loadBackgroundImage();
 
     formatManager.registerBasicFormats();
     loadFirstWavFileFound();
@@ -131,16 +129,9 @@ void MainComponent::timerCallback()
     const auto coeff = target > smoothedLevel ? attackCoeff : releaseCoeff;
     smoothedLevel += (target - smoothedLevel) * coeff;
 
-    testBubble.state.setName("Guitar");
-    testBubble.state.setColour (juce::Colours::orange);
-    testBubble.state.setActivity (1.0f);
-    testBubble.state.setConfidence (0.50f);
     testBubble.state.setVolume (smoothedLevel);
     testBubble.state.setIsVisible (smoothedLevel > silenceThreshold);
     testBubble.repaint();
-
-
-
 
 }
 

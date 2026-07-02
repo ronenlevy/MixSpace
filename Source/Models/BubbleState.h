@@ -83,5 +83,5 @@ private:
     bool isVisible = true;
     float frequencyHz = 1.0f;
 
-    juce::Colour colour = juce::Colours::cyan;
+    juce::Colour colour = juce::Colours::orange;
 };
