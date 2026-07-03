@@ -1,13 +1,21 @@
 #include "BubbleComponent.h"
+#include "../AudioAnalysis/AudioAnalayzer.h"
 
 BubbleComponent::BubbleComponent(BubbleState& bubble_state): state (bubble_state)
 {
     setSize (140, 140);
 }
 
+void BubbleComponent::updateSizeByVolume(float currentLevel) {
+    auto smoothedLevel = audioAnalyzer.updateVolume(currentLevel);
+    state.setVolume (smoothedLevel);
+    visible = (smoothedLevel > DefaultBubble::silenceThresholdVisibility);
+}
+
+
 void BubbleComponent::paint (juce::Graphics& g)
 {
-    if (state.getIsVisible()) {
+    if (visible) {
         ///// just initiate the alpha and radius to //////
         ///// not call the function every time in the scope /////
         const auto alpha = state.getAlpha();

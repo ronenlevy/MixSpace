@@ -24,7 +24,7 @@ public:
 private:
     //==============================================================================
     juce::File findFileByName (const juce::String& pattern) const;
-    void loadFirstWavFileFound();
+    void loadWavFileByName(const juce::String& fileName);
     void loadBackgroundImage();
     void timerCallback() override;
 
@@ -34,6 +34,7 @@ private:
     juce::AudioTransportSource transportSource;
 
     std::atomic<float> currentLevel { 0.0f };
+    std::atomic<float> currentPan { 0.0f };
     float smoothedLevel = 0.0f;
 
     juce::Image backgroundImage;

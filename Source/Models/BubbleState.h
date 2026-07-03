@@ -43,10 +43,6 @@ public:
 
     float getAlpha() const { return juce::jlimit (0.0f, 1.0f, activity * confidence);}
 
-    bool getIsVisible() const { return isVisible; }
-
-    void setIsVisible (bool shouldBeVisible) { isVisible = shouldBeVisible; }
-
     float getRadius() const
     {
         constexpr float minRadius = 10.0f;
@@ -71,7 +67,6 @@ private:
     float activity = 1.0f;
     float confidence = 1.0f;
 
-    bool isVisible = true;
     float frequencyHz = 1.0f;
 
     juce::Colour colour = juce::Colours::orange;

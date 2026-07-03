@@ -2,6 +2,6 @@
 
 namespace FileNames
 {
-    inline constexpr auto backgroundImage = "backRoundImg.png";
-    inline constexpr auto demoAudio = "test.wav";
+    inline const juce::String backgroundImage = "backRoundImg.png";
+    inline const juce::String testDemoAudio = "test.wav";
 }

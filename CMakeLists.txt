@@ -37,7 +37,10 @@ set(SourceFiles
         Source/Models/BubbleState.h
         Source/Models/BubbleState.cpp
         Source/Constants/FileNames.h
+        Source/Constants/DefaultValues.h
         Source/SpatialMapping/FrequencyBands.h
+        Source/AudioAnalysis/AudioAnalayzer.cpp
+        Source/AudioAnalysis/AudioAnalayzer.h
 )
 
 # Change these to your own preferences

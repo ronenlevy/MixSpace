@@ -1,5 +1,6 @@
 #include "MainComponent.h"
 #include "Constants/FileNames.h"
+#include "Constants/DefaultValues.h"
 
 namespace
 {
@@ -14,14 +15,19 @@ namespace
 //==============================================================================
 MainComponent::MainComponent() : testBubble (initialBubbleState)
 {
-    setSize(900, 600);
-
-    addAndMakeVisible(testBubble);
+    setSize(Window::defaultWidth, Window::defaultHeight);
     loadBackgroundImage();
+
+    // in the future I will need a for loop to all of the wav files
+    addAndMakeVisible(testBubble);
+    //
+
     formatManager.registerBasicFormats();
-    loadFirstWavFileFound();
+    loadWavFileByName(FileNames::testDemoAudio);
 
     setAudioChannels(0, 2);
+
+    // this func is calling the timercallback 30 in 1 seconed
     startTimerHz(30);
 }
 
@@ -50,9 +56,9 @@ juce::File MainComponent::findFileByName (const juce::String& fileName) const
     return {};
 }
 
-void MainComponent::loadFirstWavFileFound()
+void MainComponent::loadWavFileByName(const juce::String& fileName)
 {
-    const auto wavFile = findFileByName ("test.wav");
+    const auto wavFile = findFileByName (fileName);
 
     if (! wavFile.exists())
     {
@@ -67,7 +73,7 @@ void MainComponent::loadFirstWavFileFound()
         const auto sampleRate = reader->sampleRate;
         readerSource = std::make_unique<juce::AudioFormatReaderSource> (reader.release(), true);
         transportSource.setSource (readerSource.get(), 0, nullptr, sampleRate);
-        transportSource.start();
+        transportSource.start(); // maybe i want to start the paly in a different function
     }
 }
 
@@ -116,19 +122,14 @@ void MainComponent::releaseResources()
 //==============================================================================
 void MainComponent::timerCallback()
 {
-    //check if the the wav file is done
+    //check if the wav file is done
     if (readerSource != nullptr && transportSource.hasStreamFinished())
     {
         transportSource.setPosition (0.0);
         transportSource.start();
     }
 
-    const auto target = juce::jlimit (0.0f, 1.0f, currentLevel.load() * levelGain);
-    const auto coeff = target > smoothedLevel ? attackCoeff : releaseCoeff;
-    smoothedLevel += (target - smoothedLevel) * coeff;
-
-    testBubble.state.setVolume (smoothedLevel);
-    testBubble.state.setIsVisible (smoothedLevel > silenceThreshold);
+    testBubble.updateSizeByVolume(currentLevel.load());
     testBubble.repaint();
 
 }
