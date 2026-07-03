@@ -1,6 +1,6 @@
 #include "BubbleComponent.h"
 
-BubbleComponent::BubbleComponent(BubbleState& statee): state (statee)
+BubbleComponent::BubbleComponent(BubbleState& bubble_state): state (bubble_state)
 {
     setSize (140, 140);
 }
@@ -8,30 +8,37 @@ BubbleComponent::BubbleComponent(BubbleState& statee): state (statee)
 void BubbleComponent::paint (juce::Graphics& g)
 {
     if (state.getIsVisible()) {
+        ///// just initiate the alpha and radius to //////
+        ///// not call the function every time in the scope /////
         const auto alpha = state.getAlpha();
         const auto radius = state.getRadius();
+        ///// ---------------------------- /////
 
+        ///// this will change when panning /////
         const auto centre = getLocalBounds().toFloat().getCentre();
+        ///// ---------------------------- /////
+
 
         juce::Rectangle<float> bubbleBounds {
             centre.x - radius,
             centre.y - radius,
-            radius * 2.0f,
-            radius * 2.0f
+            radius * 2.0f, // when the sound is wider we will change the 2.0 to the width value
+            radius * 2.0f // you can keep it always 2 because this is the diameter (coter)
         };
 
+        ///// setting colors and font - might change latter /////
         g.setColour (state.getColour().withAlpha (alpha));
         g.fillEllipse (bubbleBounds);
 
         g.setColour (juce::Colours::white.withAlpha (alpha));
         g.drawEllipse (bubbleBounds, 2.0f);
 
-        g.setColour (juce::Colours::white.withAlpha (alpha));
         g.setFont (14.0f);
         g.drawFittedText (state.getName(),
                           bubbleBounds.toNearestInt(),
                           juce::Justification::centred,
                           1);
+        //// ----------------------------------------------/////
     }
 }
 

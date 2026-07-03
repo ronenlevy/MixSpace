@@ -98,13 +98,13 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
 
     transportSource.getNextAudioBlock (bufferToFill);
 
+    // calculate the rms to change the current level
     float peakRms = 0.0f;
     for (int channel = 0; channel < bufferToFill.buffer->getNumChannels(); ++channel)
     {
         const auto rms = bufferToFill.buffer->getRMSLevel (channel, bufferToFill.startSample, bufferToFill.numSamples);
         peakRms = juce::jmax (peakRms, rms);
     }
-
     currentLevel.store (peakRms);
 }
 

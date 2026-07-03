@@ -32,39 +32,30 @@ public:
     void setConfidence (float newConfidence) { confidence = juce::jlimit (0.0f, 1.0f, newConfidence); }
     float getConfidence() const { return confidence; }
 
-    void setFrequencyHz (float newFrequencyHz)
-    {
-        frequencyHz = juce::jmax (0.0f, newFrequencyHz);
-    }
+    void setFrequencyHz (float newFrequencyHz) {frequencyHz = juce::jmax (0.0f, newFrequencyHz);}
 
-    float getFrequencyHz() const
-    {
-        return frequencyHz;
-    }
+    float getFrequencyHz() const {return frequencyHz;}
 
-    int getFrequencyBand() const
-    {
-        return FrequencyBands::getBandForFrequency (frequencyHz);
-    }
+    int getFrequencyBand() const {return FrequencyBands::getBandForFrequency (frequencyHz);}
 
     void setColour (juce::Colour newColour) { colour = newColour; }
     juce::Colour getColour() const { return colour; }
 
-    float getAlpha() const
-    {
-        return juce::jlimit (0.0f, 1.0f, activity * confidence);
-    }
+    float getAlpha() const { return juce::jlimit (0.0f, 1.0f, activity * confidence);}
+
+    bool getIsVisible() const { return isVisible; }
+
+    void setIsVisible (bool shouldBeVisible) { isVisible = shouldBeVisible; }
 
     float getRadius() const
     {
-        constexpr float minRadius = 20.0f;
+        constexpr float minRadius = 10.0f;
         constexpr float maxRadius = 70.0f;
 
         return juce::jmap (volume, 0.0f, 1.0f, minRadius, maxRadius);
     }
 
-    bool getIsVisible() const { return isVisible; }
-    void setIsVisible (bool shouldBeVisible) { isVisible = shouldBeVisible; }
+
 
 
 private:
