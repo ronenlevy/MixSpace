@@ -2,16 +2,6 @@
 #include "Constants/FileNames.h"
 #include "Constants/DefaultValues.h"
 
-namespace
-{
-    // RMS levels from a typical wav rarely approach 1.0, so we scale the
-    // measured level up before mapping it to the bubble's volume range.
-    constexpr float levelGain = 4.0f;
-    constexpr float silenceThreshold = 0.01f;
-    constexpr float attackCoeff = 0.6f;
-    constexpr float releaseCoeff = 0.15f;
-}
-
 //==============================================================================
 MainComponent::MainComponent() : testBubble (initialBubbleState)
 {
@@ -27,8 +17,8 @@ MainComponent::MainComponent() : testBubble (initialBubbleState)
 
     setAudioChannels(0, 2);
 
-    // this func is calling the timercallback 30 in 1 seconed
-    startTimerHz(30);
+    // this func triggerד the timerלCallback 30 in 1 second
+    startTimerHz(50);
 }
 
 MainComponent::~MainComponent()
@@ -104,7 +94,9 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
 
     transportSource.getNextAudioBlock (bufferToFill);
 
-    // calculate the rms to change the current level
+    ////////////////////////////////////////////////////
+    ////////// Calculate rms for current level /////////
+    ////////////////////////////////////////////////////
     float peakRms = 0.0f;
     for (int channel = 0; channel < bufferToFill.buffer->getNumChannels(); ++channel)
     {
@@ -112,6 +104,46 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
         peakRms = juce::jmax (peakRms, rms);
     }
     currentLevel.store (peakRms);
+    ////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////
+
+
+
+
+    /////////////////////////////////////////
+    ////////// Calculate stereo pan /////////
+    /////////////////////////////////////////
+    if (bufferToFill.buffer->getNumChannels() >= 2)
+    {
+        const auto leftRms = bufferToFill.buffer->getRMSLevel (
+            0,
+            bufferToFill.startSample,
+            bufferToFill.numSamples);
+
+        const auto rightRms = bufferToFill.buffer->getRMSLevel (
+            1,
+            bufferToFill.startSample,
+            bufferToFill.numSamples);
+
+        const auto sum = leftRms + rightRms;
+
+        if (sum > 0.0f)
+        {
+            const auto pan = (rightRms - leftRms) / sum;
+            currentPan.store (pan);
+        }
+        else
+        {
+            currentPan.store (0.0f);
+        }
+    }
+    else
+    {
+        // Mono signal
+        currentPan.store (0.0f);
+    }
+    /////////////////////////////////////////
+    /////////////////////////////////////////
 }
 
 void MainComponent::releaseResources()
@@ -130,6 +162,9 @@ void MainComponent::timerCallback()
     }
 
     testBubble.updateSizeByVolume(currentLevel.load());
+    testBubble.updatePanning(currentPan.load());
+    testBubble.updatePositionByPanning (getLocalBounds());
+
     testBubble.repaint();
 
 }
@@ -145,12 +180,5 @@ void MainComponent::paint (juce::Graphics& g)
 
 void MainComponent::resized()
 {
-    const int bubbleSize = 160;
-
-    auto centre = getLocalBounds().getCentre();
-
-    testBubble.setBounds (centre.x - bubbleSize / 2,
-                          centre.y - bubbleSize / 2,
-                          bubbleSize,
-                          bubbleSize);
+    testBubble.updatePositionByPanning (getLocalBounds());
 }

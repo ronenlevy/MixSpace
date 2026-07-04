@@ -3,16 +3,35 @@
 
 BubbleComponent::BubbleComponent(BubbleState& bubble_state): state (bubble_state)
 {
+    // starting a bubble with a size that change imidiatly //
     setSize (140, 140);
 }
 
 void BubbleComponent::updateSizeByVolume(float currentLevel) {
-    auto smoothedLevel = audioAnalyzer.updateVolume(currentLevel);
+    auto smoothedLevel = audioAnalyzer.analyzeVolume(currentLevel);
     state.setVolume (smoothedLevel);
     visible = (smoothedLevel > DefaultBubble::silenceThresholdVisibility);
 }
 
 
+void BubbleComponent::updatePanning(float currentPan) {
+    auto smoothedPan = audioAnalyzer.analyzePanning(currentPan);
+    state.setPan(smoothedPan);
+}
+
+void BubbleComponent::updatePositionByPanning (juce::Rectangle<int> parentBounds)
+{
+    const auto bubbleSize = getWidth();
+    const auto pan = state.getPan();
+
+    const auto x = juce::jmap (pan,
+                               -1.0f, 1.0f,
+                               0.0f, static_cast<float> (parentBounds.getWidth() - bubbleSize));
+
+    const auto y = parentBounds.getCentreY() - bubbleSize / 2;
+
+    setBounds (static_cast<int> (x), y, bubbleSize, bubbleSize);
+}
 void BubbleComponent::paint (juce::Graphics& g)
 {
     if (visible) {

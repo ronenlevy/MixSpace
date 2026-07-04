@@ -18,7 +18,12 @@ public:
     void resized() override;
 
     void updateSizeByVolume(float currentLevel);
+
+    void updatePanning(float currentPan);
+
     void updateVisibility();
+
+    void updatePositionByPanning (juce::Rectangle<int> parentBounds);
 
 
 
