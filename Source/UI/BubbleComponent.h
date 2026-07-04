@@ -21,9 +21,14 @@ public:
 
     void updatePanning(float currentPan);
 
+    void updateFrequency (float currentFreq);
+
     void updateVisibility();
 
     void updatePositionByPanning (juce::Rectangle<int> parentBounds);
+
+    void updatePositionByFrequency (juce::Rectangle<int> parentBounds);
+
 
 
 

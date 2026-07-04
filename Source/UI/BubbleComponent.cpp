@@ -19,6 +19,12 @@ void BubbleComponent::updatePanning(float currentPan) {
     state.setPan(smoothedPan);
 }
 
+void BubbleComponent::updateFrequency (float currentFreq)
+{
+    auto smoothedFreq = audioAnalyzer.analyzeFrequency (currentFreq);
+    state.setFrequency (smoothedFreq);
+}
+
 void BubbleComponent::updatePositionByPanning (juce::Rectangle<int> parentBounds)
 {
     const auto bubbleSize = getWidth();
@@ -32,6 +38,26 @@ void BubbleComponent::updatePositionByPanning (juce::Rectangle<int> parentBounds
 
     setBounds (static_cast<int> (x), y, bubbleSize, bubbleSize);
 }
+void BubbleComponent::updatePositionByFrequency (juce::Rectangle<int> parentBounds)
+{
+    const auto bubbleSize = getHeight();
+    const auto freq = state.getFrequency();
+
+    const float minFreq = 80.0f;
+    const float maxFreq = 200.0f; // הכי גבוה שיופיע למעלה
+
+    const float topY = 40.0f;
+    const float bottomY = static_cast<float> (parentBounds.getHeight() - bubbleSize - 40);
+
+    const auto limitedFreq = juce::jlimit (minFreq, maxFreq, freq);
+
+    const auto y = juce::jmap (limitedFreq,
+                               minFreq, maxFreq,
+                               bottomY, topY);
+
+    setTopLeftPosition (getX(), static_cast<int> (y));
+}
+
 void BubbleComponent::paint (juce::Graphics& g)
 {
     if (visible) {

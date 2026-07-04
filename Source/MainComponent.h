@@ -35,6 +35,9 @@ private:
 
     std::atomic<float> currentLevel { 0.0f };
     std::atomic<float> currentPan { 0.0f };
+    std::atomic<float> currentFreq { 0.0f };
+    double currentSampleRate { 44100.0 };
+
     float smoothedLevel = 0.0f;
 
     juce::Image backgroundImage;

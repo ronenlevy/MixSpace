@@ -17,5 +17,11 @@ float AudioAnalyzer::analyzePanning(float currentPan) {
     return smoothedPan;
 }
 
+float AudioAnalyzer::analyzeFrequency (float currentFreq)
+{
+    const auto target = juce::jlimit (80.0f, 2000.0f, currentFreq);
+    smoothedFreq += (target - smoothedFreq) * freqSmoothCoeff;
+    return smoothedFreq;
+}
 
 

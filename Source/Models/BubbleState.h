@@ -53,6 +53,18 @@ public:
 
 
 
+    void setFrequency (float newFrequency)
+    {
+        frequency = newFrequency;
+    }
+
+    float getFrequency() const
+    {
+        return frequency;
+    }
+
+
+
 
 private:
     juce::String name = "Bubble";
@@ -66,7 +78,7 @@ private:
     // dicids on alfa
     float activity = 1.0f;
     float confidence = 1.0f;
-
+    float frequency { 80.0f };
     float frequencyHz = 1.0f;
 
     juce::Colour colour = juce::Colours::orange;

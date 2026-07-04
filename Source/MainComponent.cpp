@@ -80,6 +80,7 @@ void MainComponent::loadBackgroundImage()
 //==============================================================================
 void MainComponent::prepareToPlay (int samplesPerBlockExpected, double sampleRate)
 {
+    currentSampleRate = sampleRate;
     transportSource.prepareToPlay (samplesPerBlockExpected, sampleRate);
 }
 
@@ -144,6 +145,29 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
     }
     /////////////////////////////////////////
     /////////////////////////////////////////
+
+
+    /////////////////////////////////////////
+    ////////// Calculate frequency /////////
+    /////////////////////////////////////////
+    int zeroCrossings = 0;
+
+    const auto* leftChannel = bufferToFill.buffer->getReadPointer (0, bufferToFill.startSample);
+
+    for (int i = 1; i < bufferToFill.numSamples; ++i)
+    {
+        const auto previous = leftChannel[i - 1];
+        const auto current = leftChannel[i];
+
+        if ((previous < 0.0f && current >= 0.0f) ||
+            (previous >= 0.0f && current < 0.0f))
+        {
+            ++zeroCrossings;
+        }
+    }
+
+    const auto frequency = static_cast<float> (zeroCrossings * currentSampleRate / (2.0 * bufferToFill.numSamples));
+    currentFreq.store (frequency);
 }
 
 void MainComponent::releaseResources()
@@ -158,12 +182,18 @@ void MainComponent::timerCallback()
     if (readerSource != nullptr && transportSource.hasStreamFinished())
     {
         transportSource.setPosition (0.0);
+        currentLevel.store (0.0f);
+        currentPan.store (0.0f);
+        currentFreq.store (0.0f);
         transportSource.start();
     }
 
-    testBubble.updateSizeByVolume(currentLevel.load());
-    testBubble.updatePanning(currentPan.load());
+    testBubble.updateSizeByVolume (currentLevel.load());
+    testBubble.updatePanning (currentPan.load());
+    testBubble.updateFrequency (currentFreq.load());
+
     testBubble.updatePositionByPanning (getLocalBounds());
+    testBubble.updatePositionByFrequency (getLocalBounds());
 
     testBubble.repaint();
 
