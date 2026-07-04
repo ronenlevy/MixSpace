@@ -41,6 +41,8 @@ set(SourceFiles
         Source/SpatialMapping/FrequencyBands.h
         Source/AudioAnalysis/AudioAnalayzer.cpp
         Source/AudioAnalysis/AudioAnalayzer.h
+        Source/AudioTrack/AudioTrack.cpp
+        Source/AudioTrack/AudioTrack.h
 )
 
 # Change these to your own preferences

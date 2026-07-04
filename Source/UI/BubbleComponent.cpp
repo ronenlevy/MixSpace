@@ -4,7 +4,7 @@
 BubbleComponent::BubbleComponent(BubbleState& bubble_state): state (bubble_state)
 {
     // starting a bubble with a size that change imidiatly //
-    setSize (140, 140);
+    setSize (160, 160);
 }
 
 void BubbleComponent::updateSizeByVolume(float currentLevel) {

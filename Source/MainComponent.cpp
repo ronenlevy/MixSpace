@@ -3,17 +3,21 @@
 #include "Constants/DefaultValues.h"
 
 //==============================================================================
-MainComponent::MainComponent() : testBubble (initialBubbleState)
+MainComponent::MainComponent()
 {
     setSize(Window::defaultWidth, Window::defaultHeight);
     loadBackgroundImage();
 
-    // in the future I will need a for loop to all of the wav files
-    addAndMakeVisible(testBubble);
-    //
-
     formatManager.registerBasicFormats();
-    loadWavFileByName(FileNames::testDemoAudio);
+
+    loadWavFileByName (FileNames::DemoAudio11);
+    loadWavFileByName (FileNames::DemoAudio22);
+    loadWavFileByName (FileNames::DemoAudio33);
+    loadWavFileByName (FileNames::DemoAudio44);
+    loadWavFileByName (FileNames::DemoAudio55);
+    loadWavFileByName (FileNames::DemoAudio66);
+    loadWavFileByName (FileNames::DemoAudio77);
+
 
     setAudioChannels(0, 2);
 
@@ -24,6 +28,7 @@ MainComponent::MainComponent() : testBubble (initialBubbleState)
 MainComponent::~MainComponent()
 {
     stopTimer();
+    mixerSource.removeAllInputs();
     shutdownAudio();
 }
 
@@ -46,25 +51,31 @@ juce::File MainComponent::findFileByName (const juce::String& fileName) const
     return {};
 }
 
-void MainComponent::loadWavFileByName(const juce::String& fileName)
+void MainComponent::loadWavFileByName (const juce::String& fileName)
 {
-    const auto wavFile = findFileByName (fileName);
+    const auto file = findFileByName (fileName);
 
-    if (! wavFile.exists())
+    if (! file.existsAsFile())
     {
-        juce::Logger::writeToLog ("No .wav file found in the working directory or executable directory.");
+        juce::Logger::writeToLog ("No file found.");
         return;
     }
 
-    std::unique_ptr<juce::AudioFormatReader> reader (formatManager.createReaderFor (wavFile));
+    std::unique_ptr<juce::AudioFormatReader> reader (
+        formatManager.createReaderFor (file));
 
-    if (reader != nullptr)
-    {
-        const auto sampleRate = reader->sampleRate;
-        readerSource = std::make_unique<juce::AudioFormatReaderSource> (reader.release(), true);
-        transportSource.setSource (readerSource.get(), 0, nullptr, sampleRate);
-        transportSource.start(); // maybe i want to start the paly in a different function
-    }
+    if (reader == nullptr)
+        return;
+
+    auto track = std::make_unique<AudioTrack> (std::move (reader), fileName);
+
+    addAndMakeVisible (track->getBubble());
+
+    mixerSource.addInputSource (track.get(), false);
+
+    track->start();
+
+    tracks.push_back (std::move (track));
 }
 
 void MainComponent::loadBackgroundImage()
@@ -80,125 +91,45 @@ void MainComponent::loadBackgroundImage()
 //==============================================================================
 void MainComponent::prepareToPlay (int samplesPerBlockExpected, double sampleRate)
 {
-    currentSampleRate = sampleRate;
-    transportSource.prepareToPlay (samplesPerBlockExpected, sampleRate);
+    mixerSource.prepareToPlay (samplesPerBlockExpected, sampleRate);
 }
 
 void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& bufferToFill)
 {
-    if (readerSource == nullptr)
+    if (tracks.empty())
     {
         bufferToFill.clearActiveBufferRegion();
-        currentLevel.store (0.0f);
         return;
     }
 
-    transportSource.getNextAudioBlock (bufferToFill);
-
-    ////////////////////////////////////////////////////
-    ////////// Calculate rms for current level /////////
-    ////////////////////////////////////////////////////
-    float peakRms = 0.0f;
-    for (int channel = 0; channel < bufferToFill.buffer->getNumChannels(); ++channel)
-    {
-        const auto rms = bufferToFill.buffer->getRMSLevel (channel, bufferToFill.startSample, bufferToFill.numSamples);
-        peakRms = juce::jmax (peakRms, rms);
-    }
-    currentLevel.store (peakRms);
-    ////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////
-
-
-
-
-    /////////////////////////////////////////
-    ////////// Calculate stereo pan /////////
-    /////////////////////////////////////////
-    if (bufferToFill.buffer->getNumChannels() >= 2)
-    {
-        const auto leftRms = bufferToFill.buffer->getRMSLevel (
-            0,
-            bufferToFill.startSample,
-            bufferToFill.numSamples);
-
-        const auto rightRms = bufferToFill.buffer->getRMSLevel (
-            1,
-            bufferToFill.startSample,
-            bufferToFill.numSamples);
-
-        const auto sum = leftRms + rightRms;
-
-        if (sum > 0.0f)
-        {
-            const auto pan = (rightRms - leftRms) / sum;
-            currentPan.store (pan);
-        }
-        else
-        {
-            currentPan.store (0.0f);
-        }
-    }
-    else
-    {
-        // Mono signal
-        currentPan.store (0.0f);
-    }
-    /////////////////////////////////////////
-    /////////////////////////////////////////
-
-
-    /////////////////////////////////////////
-    ////////// Calculate frequency /////////
-    /////////////////////////////////////////
-    int zeroCrossings = 0;
-
-    const auto* leftChannel = bufferToFill.buffer->getReadPointer (0, bufferToFill.startSample);
-
-    for (int i = 1; i < bufferToFill.numSamples; ++i)
-    {
-        const auto previous = leftChannel[i - 1];
-        const auto current = leftChannel[i];
-
-        if ((previous < 0.0f && current >= 0.0f) ||
-            (previous >= 0.0f && current < 0.0f))
-        {
-            ++zeroCrossings;
-        }
-    }
-
-    const auto frequency = static_cast<float> (zeroCrossings * currentSampleRate / (2.0 * bufferToFill.numSamples));
-    currentFreq.store (frequency);
+    mixerSource.getNextAudioBlock (bufferToFill);
 }
 
 void MainComponent::releaseResources()
 {
-    transportSource.releaseResources();
+    // transportSource.releaseResources();
+    mixerSource.releaseResources();
 }
 
 //==============================================================================
 void MainComponent::timerCallback()
 {
-    //check if the wav file is done
-    if (readerSource != nullptr && transportSource.hasStreamFinished())
+    for (auto& track : tracks)
     {
-        transportSource.setPosition (0.0);
-        currentLevel.store (0.0f);
-        currentPan.store (0.0f);
-        currentFreq.store (0.0f);
-        transportSource.start();
+        track->loopIfFinished();
+
+        auto& bubble = track->getBubble();
+
+        bubble.updateSizeByVolume (track->getCurrentLevel());
+        bubble.updatePanning (track->getCurrentPan());
+        bubble.updateFrequency (track->getCurrentFreq());
+
+        bubble.updatePositionByPanning (getLocalBounds());
+        bubble.updatePositionByFrequency (getLocalBounds());
+
+        bubble.repaint();
     }
-
-    testBubble.updateSizeByVolume (currentLevel.load());
-    testBubble.updatePanning (currentPan.load());
-    testBubble.updateFrequency (currentFreq.load());
-
-    testBubble.updatePositionByPanning (getLocalBounds());
-    testBubble.updatePositionByFrequency (getLocalBounds());
-
-    testBubble.repaint();
-
 }
-
 //==============================================================================
 void MainComponent::paint (juce::Graphics& g)
 {
@@ -210,5 +141,11 @@ void MainComponent::paint (juce::Graphics& g)
 
 void MainComponent::resized()
 {
-    testBubble.updatePositionByPanning (getLocalBounds());
+    for (auto& track : tracks)
+    {
+        auto& bubble = track->getBubble();
+
+        bubble.updatePositionByPanning (getLocalBounds());
+        bubble.updatePositionByFrequency (getLocalBounds());
+    }
 }

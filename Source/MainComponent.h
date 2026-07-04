@@ -2,7 +2,7 @@
 
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_gui_basics/juce_gui_basics.h>
-#include "UI/BubbleComponent.h"
+#include "AudioTrack/AudioTrack.h"
 
 //==============================================================================
 class MainComponent final : public juce::AudioAppComponent,
@@ -30,20 +30,9 @@ private:
 
     //==============================================================================
     juce::AudioFormatManager formatManager;
-    std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
-    juce::AudioTransportSource transportSource;
-
-    std::atomic<float> currentLevel { 0.0f };
-    std::atomic<float> currentPan { 0.0f };
-    std::atomic<float> currentFreq { 0.0f };
-    double currentSampleRate { 44100.0 };
-
-    float smoothedLevel = 0.0f;
-
+    juce::MixerAudioSource mixerSource;
+    std::vector<std::unique_ptr<AudioTrack>> tracks;
     juce::Image backgroundImage;
-
-    BubbleState initialBubbleState;
-    BubbleComponent testBubble;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
 };
