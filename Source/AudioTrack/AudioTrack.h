@@ -25,6 +25,8 @@ public:
     float getCurrentLevel() const;
     float getCurrentPan() const;
     float getCurrentFreq() const;
+    float getCurrentStereoWidth() const;
+    float getCurrentStereoCorrelation() const;
 
 private:
     void analyzeBuffer (const juce::AudioSourceChannelInfo& bufferToFill);
@@ -35,6 +37,9 @@ private:
     std::atomic<float> currentLevel { 0.0f };
     std::atomic<float> currentPan { 0.0f };
     std::atomic<float> currentFreq { 0.0f };
+    std::atomic<float> currentStereoWidth { 0.0f };
+    std::atomic<float> currentStereoCorrelation { 0.0f };
+
 
     double currentSampleRate { 44100.0 };
 

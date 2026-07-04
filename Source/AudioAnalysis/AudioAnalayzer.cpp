@@ -25,3 +25,16 @@ float AudioAnalyzer::analyzeFrequency (float currentFreq)
 }
 
 
+float AudioAnalyzer::analyzeStereoWidth (float currentStereoWidth)
+{
+    const auto target = juce::jlimit (0.0f, 1.0f, currentStereoWidth);
+    smoothedStereoWidth += (target - smoothedStereoWidth) * stereoWidthSmoothCoeff;
+    return smoothedStereoWidth;
+}
+
+float AudioAnalyzer::analyzeStereoCorrelation (float currentStereoCorrelation)
+{
+    const auto target = juce::jlimit (-1.0f, 1.0f, currentStereoCorrelation);
+    smoothedStereoCorrelation += (target - smoothedStereoCorrelation) * stereoCorrelationSmoothCoeff;
+    return smoothedStereoCorrelation;
+}

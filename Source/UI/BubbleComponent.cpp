@@ -4,6 +4,7 @@
 BubbleComponent::BubbleComponent(BubbleState& bubble_state): state (bubble_state)
 {
     // starting a bubble with a size that change imidiatly //
+    // setOpaque (false);
     setSize (160, 160);
 }
 
@@ -25,19 +26,34 @@ void BubbleComponent::updateFrequency (float currentFreq)
     state.setFrequency (smoothedFreq);
 }
 
+void BubbleComponent::updateStereoWidth (float currentStereoWidth)
+{
+    auto smoothedStereoWidth = audioAnalyzer.analyzeStereoWidth (currentStereoWidth);
+    state.setStereoWidth (smoothedStereoWidth);
+}
+
+void BubbleComponent::updateStereoCorrelation (float currentStereoCorrelation)
+{
+    auto smoothedStereoCorrelation = audioAnalyzer.analyzeStereoCorrelation (currentStereoCorrelation);
+    state.setStereoCorrelation (smoothedStereoCorrelation);
+}
+
 void BubbleComponent::updatePositionByPanning (juce::Rectangle<int> parentBounds)
 {
-    const auto bubbleSize = getWidth();
+    const int bubbleWidth = 320;
+    const int bubbleHeight = 160;
+
     const auto pan = state.getPan();
 
     const auto x = juce::jmap (pan,
                                -1.0f, 1.0f,
-                               0.0f, static_cast<float> (parentBounds.getWidth() - bubbleSize));
+                               0.0f, static_cast<float> (parentBounds.getWidth() - bubbleWidth));
 
-    const auto y = parentBounds.getCentreY() - bubbleSize / 2;
+    const auto y = parentBounds.getCentreY() - bubbleHeight / 2;
 
-    setBounds (static_cast<int> (x), y, bubbleSize, bubbleSize);
+    setBounds (static_cast<int> (x), y, bubbleWidth, bubbleHeight);
 }
+
 void BubbleComponent::updatePositionByFrequency (juce::Rectangle<int> parentBounds)
 {
     const auto bubbleSize = getHeight();
@@ -72,26 +88,66 @@ void BubbleComponent::paint (juce::Graphics& g)
         ///// ---------------------------- /////
 
 
-        juce::Rectangle<float> bubbleBounds {
-            centre.x - radius,
-            centre.y - radius,
-            radius * 2.0f, // when the sound is wider we will change the 2.0 to the width value
-            radius * 2.0f // you can keep it always 2 because this is the diameter (coter)
-        };
+        const auto stereoWidth = state.getStereoWidth();
+        const auto stereoCorrelation = state.getStereoCorrelation();
 
-        ///// setting colors and font - might change latter /////
-        g.setColour (state.getColour().withAlpha (alpha));
-        g.fillEllipse (bubbleBounds);
+        const bool shouldSplitStereo =
+            stereoWidth > 0.7f && stereoCorrelation < 0.4f;
 
-        g.setColour (juce::Colours::white.withAlpha (alpha));
-        g.drawEllipse (bubbleBounds, 2.0f);
+        if (shouldSplitStereo)
+        {
+            const auto distance = juce::jmap (stereoWidth,
+                                  0.7f, 1.0f,
+                                  radius * 1.2f,
+                                  radius * 2.4f);
 
-        g.setFont (14.0f);
-        g.drawFittedText (state.getName(),
-                          bubbleBounds.toNearestInt(),
-                          juce::Justification::centred,
-                          1);
-        //// ----------------------------------------------/////
+            juce::Rectangle<float> leftBubble {
+                centre.x - distance - radius,
+                centre.y - radius,
+                radius * 2.0f,
+                radius * 2.0f
+            };
+
+            juce::Rectangle<float> rightBubble {
+                centre.x + distance - radius,
+                centre.y - radius,
+                radius * 2.0f,
+                radius * 2.0f
+            };
+
+            g.setColour (state.getColour().withAlpha (alpha));
+            g.fillEllipse (leftBubble);
+            g.fillEllipse (rightBubble);
+
+            g.setColour (juce::Colours::white.withAlpha (alpha));
+            g.drawEllipse (leftBubble, 2.0f);
+            g.drawEllipse (rightBubble, 2.0f);
+        }
+        else
+        {
+            const auto widthMultiplier = juce::jmap (stereoWidth,
+                                                     0.0f, 1.0f,
+                                                     1.0f, 2.2f);
+
+            juce::Rectangle<float> bubbleBounds {
+                centre.x - radius * widthMultiplier,
+                centre.y - radius,
+                radius * 2.0f * widthMultiplier,
+                radius * 2.0f
+            };
+
+            g.setColour (state.getColour().withAlpha (alpha));
+            g.fillEllipse (bubbleBounds);
+
+            g.setColour (juce::Colours::white.withAlpha (alpha));
+            g.drawEllipse (bubbleBounds, 2.0f);
+
+            g.setFont (14.0f);
+            g.drawFittedText (state.getName(),
+                              bubbleBounds.toNearestInt(),
+                              juce::Justification::centred,
+                              1);
+        }
     }
 }
 

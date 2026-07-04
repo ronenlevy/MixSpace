@@ -62,6 +62,25 @@ public:
     {
         return frequency;
     }
+    void setStereoWidth (float newStereoWidth)
+    {
+        stereoWidth = juce::jlimit (0.0f, 1.0f, newStereoWidth);
+    }
+
+    float getStereoWidth() const
+    {
+        return stereoWidth;
+    }
+
+    void setStereoCorrelation (float newStereoCorrelation)
+    {
+        stereoCorrelation = juce::jlimit (-1.0f, 1.0f, newStereoCorrelation);
+    }
+
+    float getStereoCorrelation() const
+    {
+        return stereoCorrelation;
+    }
 
 
 
@@ -80,6 +99,10 @@ private:
     float confidence = 1.0f;
     float frequency { 80.0f };
     float frequencyHz = 1.0f;
+
+
+    float stereoWidth { 0.0f };
+    float stereoCorrelation { 1.0f };
 
     juce::Colour colour = juce::Colours::orange;
 };

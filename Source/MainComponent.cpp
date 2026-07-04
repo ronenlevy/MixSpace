@@ -10,6 +10,7 @@ MainComponent::MainComponent()
 
     formatManager.registerBasicFormats();
 
+    // this is a test for tame impala full song
     loadWavFileByName (FileNames::DemoAudio11);
     loadWavFileByName (FileNames::DemoAudio22);
     loadWavFileByName (FileNames::DemoAudio33);
@@ -17,6 +18,20 @@ MainComponent::MainComponent()
     loadWavFileByName (FileNames::DemoAudio55);
     loadWavFileByName (FileNames::DemoAudio66);
     loadWavFileByName (FileNames::DemoAudio77);
+
+
+    // this is some none related objects to test
+    // loadWavFileByName (FileNames::DemoAudio1);
+    // loadWavFileByName (FileNames::DemoAudio2);
+    // loadWavFileByName (FileNames::DemoAudio3);
+    // loadWavFileByName (FileNames::DemoAudio4);
+
+
+    // this is dubble to check
+    // loadWavFileByName (FileNames::DemoAudio111);
+    // loadWavFileByName (FileNames::DemoAudio222);
+    // loadWavFileByName (FileNames::DemoAudio333);
+
 
 
     setAudioChannels(0, 2);
@@ -126,6 +141,8 @@ void MainComponent::timerCallback()
 
         bubble.updatePositionByPanning (getLocalBounds());
         bubble.updatePositionByFrequency (getLocalBounds());
+        bubble.updateStereoWidth (track->getCurrentStereoWidth());
+        bubble.updateStereoCorrelation (track->getCurrentStereoCorrelation());
 
         bubble.repaint();
     }

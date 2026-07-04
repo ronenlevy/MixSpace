@@ -13,27 +13,28 @@ class BubbleComponent : public juce::Component
 public:
     BubbleComponent(BubbleState& newState);
 
-    void paint (juce::Graphics& g) override;
-
-    void resized() override;
-
     void updateSizeByVolume(float currentLevel);
 
     void updatePanning(float currentPan);
 
     void updateFrequency (float currentFreq);
 
-    void updateVisibility();
+    void updateStereoWidth (float currentStereoWidth);
+
+    void updateStereoCorrelation (float currentStereoCorrelation);
 
     void updatePositionByPanning (juce::Rectangle<int> parentBounds);
 
     void updatePositionByFrequency (juce::Rectangle<int> parentBounds);
 
+    void paint (juce::Graphics& g) override;
+
+    void resized() override;
 
 
 
     bool visible = true;
-    BubbleState state;
+    BubbleState& state;
     AudioAnalyzer audioAnalyzer;
 private:
 

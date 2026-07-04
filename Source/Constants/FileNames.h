@@ -17,4 +17,11 @@ namespace FileNames
     inline const juce::String DemoAudio55 = "other.mp3";
     inline const juce::String DemoAudio66 = "piano.mp3";
     inline const juce::String DemoAudio77 = "vocals.mp3";
+
+
+
+
+    inline const juce::String DemoAudio111 = "dubbleGiutar.wav";
+    inline const juce::String DemoAudio222 = "dubbleSinger.wav";
+    inline const juce::String DemoAudio333 = "oneCenterGiutar.wav";
 }
