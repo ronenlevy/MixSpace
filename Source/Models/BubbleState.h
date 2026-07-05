@@ -46,7 +46,7 @@ public:
     float getRadius() const
     {
         constexpr float minRadius = 10.0f;
-        constexpr float maxRadius = 70.0f;
+        constexpr float maxRadius = 150.0f;
 
         return juce::jmap (volume, 0.0f, 1.0f, minRadius, maxRadius);
     }

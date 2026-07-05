@@ -90,15 +90,15 @@ void BubbleComponent::paint (juce::Graphics& g)
         const auto stereoWidth = state.getStereoWidth();
         const auto stereoCorrelation = state.getStereoCorrelation();
 
-        const bool shouldSplitStereo =
-            stereoWidth > 0.7f && stereoCorrelation < 0.4f;
+        // const bool shouldSplitStereo = stereoWidth > 0.8f && stereoCorrelation < 0.2f;
+        const bool shouldSplitStereo = false;
 
         if (shouldSplitStereo)
         {
             const auto distance = juce::jmap (stereoWidth,
                                   0.7f, 1.0f,
-                                  radius * 1.2f,
-                                  radius * 2.4f);
+                                  radius * 1.1f,
+                                  radius * 5.4f);
 
             juce::Rectangle<float> leftBubble {
                 centre.x - distance - radius,
@@ -126,7 +126,7 @@ void BubbleComponent::paint (juce::Graphics& g)
         {
             const auto widthMultiplier = juce::jmap (stereoWidth,
                                                      0.0f, 1.0f,
-                                                     1.0f, 2.2f);
+                                                     1.0f, 4.7f);
 
             juce::Rectangle<float> bubbleBounds {
                 centre.x - radius * widthMultiplier,

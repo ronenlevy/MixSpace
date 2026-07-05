@@ -48,19 +48,19 @@ MainComponent::MainComponent()
 
     // this is a test for tame impala full song
     // loadWavFileByName (FileNames::DemoAudio11);
-    loadWavFileByName (FileNames::DemoAudio22);
+    // loadWavFileByName (FileNames::DemoAudio22);
     // loadWavFileByName (FileNames::DemoAudio33);
     // loadWavFileByName (FileNames::DemoAudio44); //instrun -- not relevaln
-    loadWavFileByName (FileNames::DemoAudio55);
+    // loadWavFileByName (FileNames::DemoAudio55);
     // loadWavFileByName (FileNames::DemoAudio66);
     // loadWavFileByName (FileNames::DemoAudio77);
 
 
     // this is some none related objects to test
-    // loadWavFileByName (FileNames::DemoAudio1);
-    // loadWavFileByName (FileNames::DemoAudio2);
-    // loadWavFileByName (FileNames::DemoAudio3);
-    // loadWavFileByName (FileNames::DemoAudio4);
+    loadWavFileByName (FileNames::DemoAudio1);
+    loadWavFileByName (FileNames::DemoAudio2);
+    loadWavFileByName (FileNames::DemoAudio3);
+    loadWavFileByName (FileNames::DemoAudio4);
 
 
     // this is dubble to check
