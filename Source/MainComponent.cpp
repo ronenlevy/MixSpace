@@ -2,7 +2,43 @@
 #include "Constants/FileNames.h"
 #include "Constants/DefaultValues.h"
 
-//==============================================================================
+/**
+ * @class MainComponent
+ * @brief Main coordinator of the MixSpace application.
+ *
+ * Inherits from juce::AudioAppComponent and serves as the central controller
+ * that connects the audio engine with the visualization layer.
+ *
+ * Responsibilities:
+ * - Load audio files and create AudioTrack objects.
+ * - Register tracks in the audio mixer.
+ * - Receive audio callbacks from JUCE.
+ * - Forward mixed audio to the output device.
+ * - Update the visualization periodically using a timer.
+ * - Draw the application background.
+ *
+ * MainComponent should coordinate the system, not implement the internal logic
+ * of audio processing or visualization.
+ *
+ * The following logic should NOT be implemented here:
+ * - DSP algorithms.
+ * - Audio feature extraction.
+ * - Bubble rendering logic.
+ * - Bubble animation logic.
+ * - Instrument-specific analysis.
+ * - Track-specific visualization behavior.
+ *
+ * Those responsibilities belong to:
+ * - AudioTrack       : playback and per-track analysis.
+ * - AudioAnalyzer    : smoothing and signal analysis.
+ * - BubbleComponent  : rendering and visual behavior.
+ * - BubbleState      : visual state of each bubble.
+ *
+ * Future goal:
+ * MainComponent should remain mostly a coordinator. As the project grows,
+ * adding new track types or visualization behaviors should require little or
+ * no modification to this class.
+ */
 MainComponent::MainComponent()
 {
     setSize(Window::defaultWidth, Window::defaultHeight);
@@ -11,13 +47,13 @@ MainComponent::MainComponent()
     formatManager.registerBasicFormats();
 
     // this is a test for tame impala full song
-    loadWavFileByName (FileNames::DemoAudio11);
+    // loadWavFileByName (FileNames::DemoAudio11);
     loadWavFileByName (FileNames::DemoAudio22);
-    loadWavFileByName (FileNames::DemoAudio33);
-    loadWavFileByName (FileNames::DemoAudio44);
+    // loadWavFileByName (FileNames::DemoAudio33);
+    // loadWavFileByName (FileNames::DemoAudio44); //instrun -- not relevaln
     loadWavFileByName (FileNames::DemoAudio55);
-    loadWavFileByName (FileNames::DemoAudio66);
-    loadWavFileByName (FileNames::DemoAudio77);
+    // loadWavFileByName (FileNames::DemoAudio66);
+    // loadWavFileByName (FileNames::DemoAudio77);
 
 
     // this is some none related objects to test

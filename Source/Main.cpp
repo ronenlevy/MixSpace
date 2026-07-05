@@ -1,6 +1,35 @@
 #include "MainComponent.h"
 
-//==============================================================================
+/*
+    MixSpaceApplication
+    -------------------
+    This is the main JUCE application entry point.
+
+    It inherits from juce::JUCEApplication, which means it is responsible for
+    the high-level application lifecycle:
+    - starting the application
+    - creating the main window
+    - shutting the application down
+    - responding to system quit requests
+
+    This class should stay lightweight. It should only manage application-level
+    concerns, such as creating MainWindow and connecting it to MainComponent.
+
+    This class should NOT contain:
+    - audio processing logic
+    - audio analysis logic
+    - bubble visualization logic
+    - file loading logic
+    - track management logic
+    - DSP or ML logic
+
+    In the current architecture, those responsibilities belong to MainComponent,
+    AudioTrack, AudioAnalyzer, BubbleState, and BubbleComponent.
+
+    Future rule:
+    If new functionality is related to the musical/audio behavior of the app,
+    it should probably not be added here.
+*/
 class MixSpaceApplication final : public juce::JUCEApplication
 {
 public:

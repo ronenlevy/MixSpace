@@ -1,7 +1,4 @@
-
-
 #include "AudioAnalayzer.h"
-
 
 
 float AudioAnalyzer::analyzeVolume(float currentLevel) {

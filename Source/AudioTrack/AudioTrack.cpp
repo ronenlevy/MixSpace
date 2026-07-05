@@ -5,17 +5,22 @@ AudioTrack::AudioTrack (std::unique_ptr<juce::AudioFormatReader> reader,
     : bubble (bubbleState)
 {
     bubbleState.setName (trackName);
-    bubbleState.setColour (
-    juce::Colour::fromHSV (
+
+    /////////////////////////////////////////////////////////////////////
+    // here I am setting a random color to the connected bubble /////////
+    // maybe would like to change it to thed track type /////////////////
+    // (drums/vocals/guitar... all will have fixed color) ///////////////
+    /////////////////////////////////////////////////////////////////////
+    bubbleState.setColour (juce::Colour::fromHSV (
         juce::Random::getSystemRandom().nextFloat(),
         0.75f,
         0.95f,
         1.0f
     )
+    /////////////////////////////////////////////////////////////////////
 );
 
     const auto fileSampleRate = reader->sampleRate;
-
     readerSource = std::make_unique<juce::AudioFormatReaderSource> (reader.release(), true);
     transportSource.setSource (readerSource.get(), 0, nullptr, fileSampleRate);
 }
