@@ -14,7 +14,6 @@ void BubbleComponent::updateSizeByVolume(float currentLevel) {
     visible = (smoothedLevel > DefaultBubble::silenceThresholdVisibility);
 }
 
-
 void BubbleComponent::updatePanning(float currentPan) {
     auto smoothedPan = audioAnalyzer.analyzePanning(currentPan);
     state.setPan(smoothedPan);

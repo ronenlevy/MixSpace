@@ -21,7 +21,6 @@ float AudioAnalyzer::analyzeFrequency (float currentFreq)
     return smoothedFreq;
 }
 
-
 float AudioAnalyzer::analyzeStereoWidth (float currentStereoWidth)
 {
     const auto target = juce::jlimit (0.0f, 1.0f, currentStereoWidth);

@@ -3,7 +3,7 @@
 AudioTrack::AudioTrack (std::unique_ptr<juce::AudioFormatReader> reader, const juce::String& trackName):
 bubble (bubbleState)
 {
-    bubbleState.setName (trackName);
+    bubbleState.setName (juce::File (trackName).getFileNameWithoutExtension());
 
     /////////////////////////////////////////////////////////////////////
     // here I am setting a random color to the connected bubble /////////

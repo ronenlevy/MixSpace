@@ -7,18 +7,41 @@ class BubbleState
 public:
     BubbleState() = default;
 
-    void setName (juce::String newName) { name = std::move (newName); }
+    void setName (juce::String newName)
+    {
+        name = std::move (newName);
+    }
     const juce::String& getName() const { return name; }
 
-    void setVolume (float newVolume) { volume = juce::jlimit (0.0f, 1.0f, newVolume); }
+    void setVolume (float newVolume)
+    {
+        volume = juce::jlimit (0.0f, 1.0f, newVolume);
+    }
 
-    void setPan (float newPan) { pan = juce::jlimit (-1.0f, 1.0f, newPan); }
-    float getPan() const { return pan; }
+    void setPan (float newPan)
+    {
+        pan = juce::jlimit (-1.0f, 1.0f, newPan);
+    }
 
-    void setColour (juce::Colour newColour) { colour = newColour; }
-    juce::Colour getColour() const { return colour; }
+    float getPan() const
+    {
+        return pan;
+    }
 
-    float getAlpha() const { return juce::jlimit (0.0f, 1.0f, activity * confidence);}
+    void setColour (juce::Colour newColour)
+    {
+        colour = newColour;
+    }
+
+    juce::Colour getColour() const
+    {
+        return colour;
+    }
+
+    float getAlpha() const
+    {
+        return juce::jlimit (0.0f, 1.0f, activity * confidence);
+    }
 
     float getRadius() const
     {
@@ -37,6 +60,7 @@ public:
     {
         return frequency;
     }
+
     void setStereoWidth (float newStereoWidth)
     {
         stereoWidth = juce::jlimit (0.0f, 1.0f, newStereoWidth);
