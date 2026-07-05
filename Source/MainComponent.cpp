@@ -72,7 +72,7 @@ MainComponent::MainComponent()
 
     setAudioChannels(0, 2);
 
-    // this func triggerד the timerלCallback 30 in 1 second
+    // this func triggers the timerלCallback 30 in 1 second
     startTimerHz(50);
 }
 
@@ -104,28 +104,37 @@ juce::File MainComponent::findFileByName (const juce::String& fileName) const
 
 void MainComponent::loadWavFileByName (const juce::String& fileName)
 {
+    // Find the requested audio file on disk.
     const auto file = findFileByName (fileName);
 
+    // Stop loading if the file does not exist.
     if (! file.existsAsFile())
     {
         juce::Logger::writeToLog ("No file found.");
         return;
     }
 
+    // Create a reader that can decode the audio file.
     std::unique_ptr<juce::AudioFormatReader> reader (
         formatManager.createReaderFor (file));
 
+    // Stop if the file format is unsupported.
     if (reader == nullptr)
         return;
 
+    // Create a new AudioTrack that owns the playback and analysis logic.
     auto track = std::make_unique<AudioTrack> (std::move (reader), fileName);
 
+    // Add the track's bubble to the UI.
     addAndMakeVisible (track->getBubble());
 
+    // Register the track as an input of the global audio mixer.
     mixerSource.addInputSource (track.get(), false);
 
+    // Start playback immediately.
     track->start();
 
+    // Store ownership of the track for the application's lifetime.
     tracks.push_back (std::move (track));
 }
 

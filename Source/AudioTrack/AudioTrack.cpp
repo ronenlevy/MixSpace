@@ -1,8 +1,7 @@
 #include "AudioTrack.h"
 
-AudioTrack::AudioTrack (std::unique_ptr<juce::AudioFormatReader> reader,
-                        const juce::String& trackName)
-    : bubble (bubbleState)
+AudioTrack::AudioTrack (std::unique_ptr<juce::AudioFormatReader> reader, const juce::String& trackName):
+bubble (bubbleState)
 {
     bubbleState.setName (trackName);
 
