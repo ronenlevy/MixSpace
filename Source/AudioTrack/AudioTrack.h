@@ -20,7 +20,8 @@ public:
     void start();
     void loopIfFinished();
 
-    BubbleComponent& getBubble();
+    // BubbleComponent& getBubble();
+    std::vector<std::unique_ptr<BubbleComponent>>& getBubbles();
 
     float getCurrentLevel() const;
     float getCurrentPan() const;
@@ -43,8 +44,12 @@ private:
 
     double currentSampleRate { 44100.0 };
 
-    BubbleState bubbleState;
-    BubbleComponent bubble;
+    // BubbleState bubbleState;
+    // BubbleComponent bubble;
+
+
+    std::vector<std::unique_ptr<BubbleState>> bubbleStates;
+    std::vector<std::unique_ptr<BubbleComponent>> bubbles;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioTrack)
 };

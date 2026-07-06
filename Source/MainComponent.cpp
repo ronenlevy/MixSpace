@@ -126,7 +126,8 @@ void MainComponent::loadWavFileByName (const juce::String& fileName)
     auto track = std::make_unique<AudioTrack> (std::move (reader), fileName);
 
     // Add the track's bubble to the UI.
-    addAndMakeVisible (track->getBubble());
+    for (auto& bubble : track->getBubbles())
+        addAndMakeVisible (*bubble);
 
     // Register the track as an input of the global audio mixer.
     mixerSource.addInputSource (track.get(), false);
@@ -178,18 +179,19 @@ void MainComponent::timerCallback()
     {
         track->loopIfFinished();
 
-        auto& bubble = track->getBubble();
+        for (auto& bubble : track->getBubbles())
+        {
+            bubble->updateSizeByVolume (track->getCurrentLevel());
+            bubble->updatePanning (track->getCurrentPan());
+            bubble->updateFrequency (track->getCurrentFreq());
 
-        bubble.updateSizeByVolume (track->getCurrentLevel());
-        bubble.updatePanning (track->getCurrentPan());
-        bubble.updateFrequency (track->getCurrentFreq());
+            bubble->updatePositionByPanning (getLocalBounds());
+            bubble->updatePositionByFrequency (getLocalBounds());
+            bubble->updateStereoWidth (track->getCurrentStereoWidth());
+            bubble->updateStereoCorrelation (track->getCurrentStereoCorrelation());
 
-        bubble.updatePositionByPanning (getLocalBounds());
-        bubble.updatePositionByFrequency (getLocalBounds());
-        bubble.updateStereoWidth (track->getCurrentStereoWidth());
-        bubble.updateStereoCorrelation (track->getCurrentStereoCorrelation());
-
-        bubble.repaint();
+            bubble->repaint();
+        }
     }
 }
 //==============================================================================
@@ -205,9 +207,10 @@ void MainComponent::resized()
 {
     for (auto& track : tracks)
     {
-        auto& bubble = track->getBubble();
-
-        bubble.updatePositionByPanning (getLocalBounds());
-        bubble.updatePositionByFrequency (getLocalBounds());
+        for (auto& bubble : track->getBubbles())
+        {
+            bubble->updatePositionByPanning (getLocalBounds());
+            bubble->updatePositionByFrequency (getLocalBounds());
+        }
     }
 }

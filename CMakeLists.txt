@@ -42,6 +42,10 @@ set(SourceFiles
         Source/AudioAnalysis/AudioAnalayzer.h
         Source/AudioTrack/AudioTrack.cpp
         Source/AudioTrack/AudioTrack.h
+        Source/PreAnalysis/PreAnalysis.h
+        Source/PreAnalysis/Layouts/TrackLayout.h
+        Source/PreAnalysis/Layouts/BubbleLayout.h
+
 )
 
 # Change these to your own preferences

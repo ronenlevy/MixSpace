@@ -1,23 +1,24 @@
 #include "AudioTrack.h"
 
-AudioTrack::AudioTrack (std::unique_ptr<juce::AudioFormatReader> reader, const juce::String& trackName):
-bubble (bubbleState)
+AudioTrack::AudioTrack (std::unique_ptr<juce::AudioFormatReader> reader,
+                        const juce::String& trackName)
 {
-    bubbleState.setName (juce::File (trackName).getFileNameWithoutExtension());
+    const auto cleanTrackName = juce::File (trackName).getFileNameWithoutExtension();
 
-    /////////////////////////////////////////////////////////////////////
-    // here I am setting a random color to the connected bubble /////////
-    // maybe would like to change it to thed track type /////////////////
-    // (drums/vocals/guitar... all will have fixed color) ///////////////
-    /////////////////////////////////////////////////////////////////////
-    bubbleState.setColour (juce::Colour::fromHSV (
+    auto state = std::make_unique<BubbleState>();
+    state->setName (cleanTrackName);
+
+    state->setColour (juce::Colour::fromHSV (
         juce::Random::getSystemRandom().nextFloat(),
         0.75f,
         0.95f,
         1.0f
-    )
-    /////////////////////////////////////////////////////////////////////
-);
+    ));
+
+    auto bubble = std::make_unique<BubbleComponent> (*state);
+
+    bubbleStates.push_back (std::move (state));
+    bubbles.push_back (std::move (bubble));
 
     const auto fileSampleRate = reader->sampleRate;
     readerSource = std::make_unique<juce::AudioFormatReaderSource> (reader.release(), true);
@@ -55,9 +56,13 @@ void AudioTrack::loopIfFinished()
     }
 }
 
-BubbleComponent& AudioTrack::getBubble()
+// BubbleComponent& AudioTrack::getBubble()
+// {
+//     return bubble;
+// }
+std::vector<std::unique_ptr<BubbleComponent>>& AudioTrack::getBubbles()
 {
-    return bubble;
+    return bubbles;
 }
 
 float AudioTrack::getCurrentLevel() const
