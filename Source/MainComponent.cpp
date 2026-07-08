@@ -57,10 +57,10 @@ MainComponent::MainComponent()
 
 
     // this is some none related objects to test
-    loadWavFileByName (FileNames::DemoAudio1);
-    loadWavFileByName (FileNames::DemoAudio2);
-    loadWavFileByName (FileNames::DemoAudio3);
-    loadWavFileByName (FileNames::DemoAudio4);
+    // loadWavFileByName (FileNames::DemoAudio1);
+    // loadWavFileByName (FileNames::DemoAudio2);
+    // loadWavFileByName (FileNames::DemoAudio3);
+    // loadWavFileByName (FileNames::DemoAudio4);
 
 
     // this is dubble to check
@@ -68,6 +68,14 @@ MainComponent::MainComponent()
     // loadWavFileByName (FileNames::DemoAudio222);
     // loadWavFileByName (FileNames::DemoAudio333);
 
+
+
+    loadWavFileByName (FileNames::DemoAudio1111);
+    loadWavFileByName (FileNames::DemoAudio2222);
+    loadWavFileByName (FileNames::DemoAudio3333);
+    loadWavFileByName (FileNames::DemoAudio4444);
+    loadWavFileByName (FileNames::DemoAudio5555);
+    loadWavFileByName (FileNames::DemoAudio6666);
 
 
     setAudioChannels(0, 2);
