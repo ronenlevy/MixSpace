@@ -39,43 +39,50 @@
  * adding new track types or visualization behaviors should require little or
  * no modification to this class.
  */
-MainComponent::MainComponent()
+MainComponent::MainComponent (const juce::String& folderName)
 {
     setSize(Window::defaultWidth, Window::defaultHeight);
     loadBackgroundImage();
 
     formatManager.registerBasicFormats();
 
-    // this is a test for tame impala full song
-    // loadWavFileByName (FileNames::DemoAudio11);
-    // loadWavFileByName (FileNames::DemoAudio22);
-    // loadWavFileByName (FileNames::DemoAudio33);
-    // loadWavFileByName (FileNames::DemoAudio44); //instrun -- not relevaln
-    // loadWavFileByName (FileNames::DemoAudio55);
-    // loadWavFileByName (FileNames::DemoAudio66);
-    // loadWavFileByName (FileNames::DemoAudio77);
+    if (folderName.isNotEmpty())
+    {
+        loadSeparatedStemsFromFolder (folderName);
+    }
+    else
+    {
+        // this is a test for tame impala full song
+        // loadWavFileByName (FileNames::DemoAudio11);
+        // loadWavFileByName (FileNames::DemoAudio22);
+        // loadWavFileByName (FileNames::DemoAudio33);
+        // loadWavFileByName (FileNames::DemoAudio44); //instrun -- not relevaln
+        // loadWavFileByName (FileNames::DemoAudio55);
+        // loadWavFileByName (FileNames::DemoAudio66);
+        // loadWavFileByName (FileNames::DemoAudio77);
 
 
-    // this is some none related objects to test
-    // loadWavFileByName (FileNames::DemoAudio1);
-    // loadWavFileByName (FileNames::DemoAudio2);
-    // loadWavFileByName (FileNames::DemoAudio3);
-    // loadWavFileByName (FileNames::DemoAudio4);
+        // this is some none related objects to test
+        // loadWavFileByName (FileNames::DemoAudio1);
+        // loadWavFileByName (FileNames::DemoAudio2);
+        // loadWavFileByName (FileNames::DemoAudio3);
+        // loadWavFileByName (FileNames::DemoAudio4);
 
 
-    // this is dubble to check
-    // loadWavFileByName (FileNames::DemoAudio111);
-    // loadWavFileByName (FileNames::DemoAudio222);
-    // loadWavFileByName (FileNames::DemoAudio333);
+        // this is dubble to check
+        // loadWavFileByName (FileNames::DemoAudio111);
+        // loadWavFileByName (FileNames::DemoAudio222);
+        // loadWavFileByName (FileNames::DemoAudio333);
 
 
 
-    loadWavFileByName (FileNames::DemoAudio1111);
-    loadWavFileByName (FileNames::DemoAudio2222);
-    loadWavFileByName (FileNames::DemoAudio3333);
-    loadWavFileByName (FileNames::DemoAudio4444);
-    loadWavFileByName (FileNames::DemoAudio5555);
-    loadWavFileByName (FileNames::DemoAudio6666);
+        loadWavFileByName (FileNames::DemoAudio1111);
+        loadWavFileByName (FileNames::DemoAudio2222);
+        loadWavFileByName (FileNames::DemoAudio3333);
+        loadWavFileByName (FileNames::DemoAudio4444);
+        loadWavFileByName (FileNames::DemoAudio5555);
+        loadWavFileByName (FileNames::DemoAudio6666);
+    }
 
 
     setAudioChannels(0, 2);
@@ -94,6 +101,14 @@ MainComponent::~MainComponent()
 //==============================================================================
 juce::File MainComponent::findFileByName (const juce::String& fileName) const
 {
+    if (separatedStemsFolder.isDirectory())
+    {
+        auto file = separatedStemsFolder.getChildFile (fileName);
+
+        if (file.existsAsFile())
+            return file;
+    }
+
     const auto candidateDirs = {
         juce::File::getCurrentWorkingDirectory(),
         juce::File::getSpecialLocation (juce::File::currentExecutableFile).getParentDirectory()
@@ -105,6 +120,24 @@ juce::File MainComponent::findFileByName (const juce::String& fileName) const
 
         if (file.existsAsFile())
             return file;
+    }
+
+    return {};
+}
+
+juce::File MainComponent::findOutputStemsFolder (const juce::String& folderName) const
+{
+    const auto candidateDirs = {
+        juce::File::getCurrentWorkingDirectory(),
+        juce::File::getSpecialLocation (juce::File::currentExecutableFile).getParentDirectory()
+    };
+
+    for (const auto& dir : candidateDirs)
+    {
+        auto folder = dir.getChildFile ("OutputStems").getChildFile (folderName);
+
+        if (folder.isDirectory())
+            return folder;
     }
 
     return {};
@@ -145,6 +178,23 @@ void MainComponent::loadWavFileByName (const juce::String& fileName)
 
     // Store ownership of the track for the application's lifetime.
     tracks.push_back (std::move (track));
+}
+
+void MainComponent::loadSeparatedStemsFromFolder (const juce::String& folderName)
+{
+    const auto stemsFolder = findOutputStemsFolder (folderName);
+
+    if (! stemsFolder.isDirectory())
+    {
+        juce::Logger::writeToLog ("No OutputStems folder found for '" + folderName + "'.");
+        return;
+    }
+
+    // Loaded via findFileByName, which checks this folder first.
+    separatedStemsFolder = stemsFolder;
+
+    for (const auto& file : stemsFolder.findChildFiles (juce::File::findFiles, false, "*.wav"))
+        loadWavFileByName (file.getFileName());
 }
 
 void MainComponent::loadBackgroundImage()

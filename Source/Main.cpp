@@ -43,7 +43,22 @@ public:
     void initialise (const juce::String& commandLine) override
     {
         juce::ignoreUnused (commandLine);
-        mainWindow.reset (new MainWindow (getApplicationName()));
+
+        // --folder_name <name> points the app at OutputStems/<name>/ instead
+        // of the hardcoded demo files (see MainComponent).
+        juce::String folderName;
+        const auto args = getCommandLineParameterArray();
+
+        for (int i = 0; i < args.size(); ++i)
+        {
+            if (args[i] == "--folder_name" && i + 1 < args.size())
+            {
+                folderName = args[i + 1];
+                break;
+            }
+        }
+
+        mainWindow.reset (new MainWindow (getApplicationName(), folderName));
     }
 
     void shutdown() override
@@ -66,14 +81,14 @@ public:
     class MainWindow final : public juce::DocumentWindow
     {
     public:
-        explicit MainWindow (juce::String name)
+        explicit MainWindow (juce::String name, const juce::String& folderName = {})
             : DocumentWindow (name,
                                juce::Desktop::getInstance().getDefaultLookAndFeel()
                                    .findColour (juce::ResizableWindow::backgroundColourId),
                                DocumentWindow::allButtons)
         {
             setUsingNativeTitleBar (true);
-            setContentOwned (new MainComponent(), true);
+            setContentOwned (new MainComponent (folderName), true);
 
            #if JUCE_IOS || JUCE_ANDROID
             setFullScreen (true);
