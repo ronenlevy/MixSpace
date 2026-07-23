@@ -63,10 +63,6 @@ void AudioTrack::loopIfFinished()
     }
 }
 
-// BubbleComponent& AudioTrack::getBubble()
-// {
-//     return bubble;
-// }
 std::vector<std::unique_ptr<BubbleComponent>>& AudioTrack::getBubbles()
 {
     return bubbles;
@@ -87,9 +83,6 @@ float AudioTrack::getCurrentFreq() const
     return currentFreq.load();
 }
 
-float AudioTrack::getCurrentStereoWidth() const {
-    return currentStereoWidth.load();
-}
 float AudioTrack::getCurrentStereoCorrelation() const {
     return currentStereoCorrelation.load();
 }
@@ -130,12 +123,6 @@ void AudioTrack::analyzeBuffer (const juce::AudioSourceChannelInfo& bufferToFill
 
         currentPan.store (sum > 0.0f ? (rightRms - leftRms) / sum : 0.0f);
 
-        // calculate currentStereoWidth
-        const auto minSide = juce::jmin (leftRms, rightRms);
-        const auto maxSide = juce::jmax (leftRms, rightRms);
-
-        currentStereoWidth.store (maxSide > 0.0f ? minSide / maxSide : 0.0f);
-
         // calculate stereoCorrelation
         const auto* leftChannel = bufferToFill.buffer->getReadPointer (0, bufferToFill.startSample);
         const auto* rightChannel = bufferToFill.buffer->getReadPointer (1, bufferToFill.startSample);
@@ -165,7 +152,6 @@ void AudioTrack::analyzeBuffer (const juce::AudioSourceChannelInfo& bufferToFill
     else
     {
         currentPan.store (0.0f);
-        currentStereoWidth.store (0.0f);
         currentStereoCorrelation.store (1.0f);
     }
 

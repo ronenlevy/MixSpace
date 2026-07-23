@@ -1,8 +1,8 @@
 #pragma once
 
 #include <juce_audio_utils/juce_audio_utils.h>
-#include <juce_gui_basics/juce_gui_basics.h>
 #include "AudioTrack/AudioTrack.h"
+#include "Background/NcaEngine.h"
 
 //==============================================================================
 class MainComponent final : public juce::AudioAppComponent,
@@ -27,15 +27,16 @@ private:
     juce::File findOutputStemsFolder (const juce::String& folderName) const;
     void loadWavFileByName(const juce::String& fileName);
     void loadSeparatedStemsFromFolder (const juce::String& folderName);
-    void loadBackgroundImage();
+    void loadNcaBackground();
     void timerCallback() override;
 
     //==============================================================================
     juce::AudioFormatManager formatManager;
     juce::MixerAudioSource mixerSource;
     std::vector<std::unique_ptr<AudioTrack>> tracks;
-    juce::Image backgroundImage;
     juce::File separatedStemsFolder;
+
+    std::unique_ptr<NcaEngine> ncaEngine;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
 };

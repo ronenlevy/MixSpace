@@ -24,12 +24,6 @@ void BubbleComponent::updateFrequency (float currentFreq)
     state.setFrequency (smoothedFreq);
 }
 
-void BubbleComponent::updateStereoWidth (float currentStereoWidth)
-{
-    auto smoothedStereoWidth = audioAnalyzer.analyzeStereoWidth (currentStereoWidth);
-    state.setStereoWidth (smoothedStereoWidth);
-}
-
 void BubbleComponent::updateStereoCorrelation (float currentStereoCorrelation)
 {
     auto smoothedStereoCorrelation = audioAnalyzer.analyzeStereoCorrelation (currentStereoCorrelation);
@@ -94,73 +88,37 @@ void BubbleComponent::paint (juce::Graphics& g)
         ///// ---------------------------- /////
 
 
-        const auto stereoWidth = state.getStereoWidth();
         const auto stereoCorrelation = state.getStereoCorrelation();
 
-        // const bool shouldSplitStereo = stereoWidth > 0.8f && stereoCorrelation < 0.2f;
-        const bool shouldSplitStereo = false;
+        // High correlation (near +1) means the two channels are near-identical,
+        // i.e. a narrow/mono-like source -> circle. Low/negative correlation
+        // means a decorrelated, genuinely wide stereo source -> flattened ellipse.
+        // Boosted so it only takes a bit of real decorrelation to reach a fully
+        // flattened ellipse, instead of needing near-total decorrelation.
+        constexpr float widthSensitivity = 3.0f;
+        const auto decorrelation = juce::jlimit (0.0f, 1.0f,
+            (1.0f - juce::jlimit (-1.0f, 1.0f, stereoCorrelation)) * 0.5f * widthSensitivity);
 
-        if (shouldSplitStereo)
-        {
-            const auto distance = juce::jmap (stereoWidth,
-                                  0.7f, 1.0f,
-                                  radius * 1.1f,
-                                  radius * 5.4f);
+        const auto widthMultiplier = juce::jmap (decorrelation, 0.0f, 1.0f, 1.0f, 4.7f);
 
-            juce::Rectangle<float> leftBubble {
-                centre.x - distance - radius,
-                centre.y - radius,
-                radius * 2.0f,
-                radius * 2.0f
-            };
+        juce::Rectangle<float> bubbleBounds {
+            centre.x - radius * widthMultiplier,
+            centre.y - radius,
+            radius * 2.0f * widthMultiplier,
+            radius * 2.0f
+        };
 
-            juce::Rectangle<float> rightBubble {
-                centre.x + distance - radius,
-                centre.y - radius,
-                radius * 2.0f,
-                radius * 2.0f
-            };
+        g.setColour (state.getColour().withAlpha (alpha));
+        g.fillEllipse (bubbleBounds);
 
-            g.setColour (state.getColour().withAlpha (alpha));
-            g.fillEllipse (leftBubble);
-            g.fillEllipse (rightBubble);
-
-            g.setColour (juce::Colours::white.withAlpha (alpha));
-            g.drawEllipse (leftBubble, 2.0f);
-            g.drawEllipse (rightBubble, 2.0f);
-        }
-        else
-        {
-            // High correlation (near +1) means the two channels are near-identical,
-            // i.e. a narrow/mono-like source -> circle. Low/negative correlation
-            // means a decorrelated, genuinely wide stereo source -> flattened ellipse.
-            // Boosted so it only takes a bit of real decorrelation to reach a fully
-            // flattened ellipse, instead of needing near-total decorrelation.
-            constexpr float widthSensitivity = 3.0f;
-            const auto decorrelation = juce::jlimit (0.0f, 1.0f,
-                (1.0f - juce::jlimit (-1.0f, 1.0f, stereoCorrelation)) * 0.5f * widthSensitivity);
-
-            const auto widthMultiplier = juce::jmap (decorrelation, 0.0f, 1.0f, 1.0f, 4.7f);
-
-            juce::Rectangle<float> bubbleBounds {
-                centre.x - radius * widthMultiplier,
-                centre.y - radius,
-                radius * 2.0f * widthMultiplier,
-                radius * 2.0f
-            };
-
-            g.setColour (state.getColour().withAlpha (alpha));
-            g.fillEllipse (bubbleBounds);
-
-            g.setColour (juce::Colours::white.withAlpha (alpha));
-            g.drawEllipse (bubbleBounds, 2.0f);
-            g.setColour (juce::Colours::black);
-            g.setFont (25.0f);
-            g.drawFittedText (state.getName(),
-                              bubbleBounds.toNearestInt(),
-                              juce::Justification::centred,
-                              1);
-        }
+        g.setColour (juce::Colours::white.withAlpha (alpha));
+        g.drawEllipse (bubbleBounds, 2.0f);
+        g.setColour (juce::Colours::black);
+        g.setFont (25.0f);
+        g.drawFittedText (state.getName(),
+                          bubbleBounds.toNearestInt(),
+                          juce::Justification::centred,
+                          1);
     }
 }
 

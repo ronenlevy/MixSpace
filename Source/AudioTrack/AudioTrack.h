@@ -22,13 +22,11 @@ public:
     void start();
     void loopIfFinished();
 
-    // BubbleComponent& getBubble();
     std::vector<std::unique_ptr<BubbleComponent>>& getBubbles();
 
     float getCurrentLevel() const;
     float getCurrentPan() const;
     float getCurrentFreq() const;
-    float getCurrentStereoWidth() const;
     float getCurrentStereoCorrelation() const;
 
 private:
@@ -50,7 +48,6 @@ private:
     std::atomic<float> currentLevel { 0.0f };
     std::atomic<float> currentPan { 0.0f };
     std::atomic<float> currentFreq { 0.0f };
-    std::atomic<float> currentStereoWidth { 0.0f };
     std::atomic<float> currentStereoCorrelation { 0.0f };
 
 

@@ -45,8 +45,13 @@ set(SourceFiles
         Source/PreAnalysis/PreAnalysis.h
         Source/PreAnalysis/Layouts/TrackLayout.h
         Source/PreAnalysis/Layouts/BubbleLayout.h
-
+        Source/Background/NcaParams.h
+        Source/Background/NcaEngine.h
+        Source/Background/NcaEngine.cpp
 )
+
+# Texture NCA background: ONNX Runtime (installed via Homebrew)
+set(ONNXRUNTIME_PREFIX /opt/homebrew/opt/onnxruntime)
 
 # Change these to your own preferences
 juce_add_gui_app(${PROJECT_NAME}
@@ -59,6 +64,13 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${SourceFiles})
 
 # Make the SourceFiles buildable
 target_sources(${PROJECT_NAME} PRIVATE ${SourceFiles})
+
+target_include_directories(${PROJECT_NAME} PRIVATE ${ONNXRUNTIME_PREFIX}/include/onnxruntime)
+
+set_target_properties(${PROJECT_NAME} PROPERTIES
+        BUILD_RPATH "${ONNXRUNTIME_PREFIX}/lib"
+        INSTALL_RPATH "${ONNXRUNTIME_PREFIX}/lib"
+)
 
 # These are some toggleable options from the JUCE CMake API
 target_compile_definitions(${PROJECT_NAME}
@@ -87,4 +99,5 @@ target_link_libraries(${PROJECT_NAME}
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags
+        ${ONNXRUNTIME_PREFIX}/lib/libonnxruntime.dylib
 )

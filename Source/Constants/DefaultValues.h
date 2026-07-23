@@ -2,10 +2,16 @@
 
 namespace Window
 {
-    inline constexpr auto defaultWidth = 900;
-    inline constexpr auto defaultHeight = 600;
+    inline constexpr auto defaultWidth = 1350;
+    inline constexpr auto defaultHeight = 900;
 }
 
 namespace DefaultBubble {
     inline constexpr auto silenceThresholdVisibility = 0.01f;
+}
+
+namespace DefaultNca {
+    inline constexpr auto gridSize = 256;
+    inline constexpr auto stepsPerFrame = 2;
+    inline constexpr auto baselineSpeed = 0.2f;
 }

@@ -42,7 +42,7 @@
 MainComponent::MainComponent (const juce::String& folderName)
 {
     setSize(Window::defaultWidth, Window::defaultHeight);
-    loadBackgroundImage();
+    loadNcaBackground();
 
     formatManager.registerBasicFormats();
 
@@ -52,30 +52,9 @@ MainComponent::MainComponent (const juce::String& folderName)
     }
     else
     {
-        // this is a test for tame impala full song
-        // loadWavFileByName (FileNames::DemoAudio11);
-        // loadWavFileByName (FileNames::DemoAudio22);
-        // loadWavFileByName (FileNames::DemoAudio33);
-        // loadWavFileByName (FileNames::DemoAudio44); //instrun -- not relevaln
-        // loadWavFileByName (FileNames::DemoAudio55);
-        // loadWavFileByName (FileNames::DemoAudio66);
-        // loadWavFileByName (FileNames::DemoAudio77);
 
-
-        // this is some none related objects to test
-        // loadWavFileByName (FileNames::DemoAudio1);
-        // loadWavFileByName (FileNames::DemoAudio2);
-        // loadWavFileByName (FileNames::DemoAudio3);
-        // loadWavFileByName (FileNames::DemoAudio4);
-
-
-        // this is dubble to check
-        // loadWavFileByName (FileNames::DemoAudio111);
-        // loadWavFileByName (FileNames::DemoAudio222);
-        // loadWavFileByName (FileNames::DemoAudio333);
-
-
-
+        // this is a place to add specific files to work on if there is no song to separate
+        // in the future there needs to be a way to choose a folder and work on everything that is on it.
         loadWavFileByName (FileNames::DemoAudio1111);
         loadWavFileByName (FileNames::DemoAudio2222);
         loadWavFileByName (FileNames::DemoAudio3333);
@@ -84,10 +63,8 @@ MainComponent::MainComponent (const juce::String& folderName)
         loadWavFileByName (FileNames::DemoAudio6666);
     }
 
-
     setAudioChannels(0, 2);
-
-    // this func triggers the timerלCallback 30 in 1 second
+    // this func triggers the timer Callback 30 in 1 second
     startTimerHz(50);
 }
 
@@ -197,14 +174,25 @@ void MainComponent::loadSeparatedStemsFromFolder (const juce::String& folderName
         loadWavFileByName (file.getFileName());
 }
 
-void MainComponent::loadBackgroundImage()
+void MainComponent::loadNcaBackground()
 {
-    const auto imageFile = findFileByName (FileNames::backgroundImage);
+    const auto modelFile = findFileByName (FileNames::ncaModel);
 
-    if (imageFile.existsAsFile())
-        backgroundImage = juce::ImageFileFormat::loadFrom (imageFile);
-    else
-        juce::Logger::writeToLog ("Background image not found.");
+    if (! modelFile.existsAsFile())
+    {
+        juce::Logger::writeToLog ("NCA model not found; falling back to a flat background fill.");
+        return;
+    }
+
+    try
+    {
+        ncaEngine = std::make_unique<NcaEngine> (modelFile, DefaultNca::gridSize);
+    }
+    catch (const std::exception& e)
+    {
+        juce::Logger::writeToLog ("Failed to load NCA model: " + juce::String (e.what()));
+        ncaEngine.reset();
+    }
 }
 
 //==============================================================================
@@ -233,6 +221,8 @@ void MainComponent::releaseResources()
 //==============================================================================
 void MainComponent::timerCallback()
 {
+    // remember - there might be more than of bubble for a track in the future so we update
+    // for every track - for every bubble in a track
     for (auto& track : tracks)
     {
         track->loopIfFinished();
@@ -245,18 +235,23 @@ void MainComponent::timerCallback()
 
             bubble->updatePositionByPanning (getLocalBounds());
             bubble->updatePositionByFrequency (getLocalBounds());
-            bubble->updateStereoWidth (track->getCurrentStereoWidth());
             bubble->updateStereoCorrelation (track->getCurrentStereoCorrelation());
 
             bubble->repaint();
         }
     }
+
+    if (ncaEngine != nullptr)
+    {
+        ncaEngine->advanceFrame();
+        repaint();
+    }
 }
 //==============================================================================
 void MainComponent::paint (juce::Graphics& g)
 {
-    if (backgroundImage.isValid())
-        g.drawImage (backgroundImage, getLocalBounds().toFloat(), juce::RectanglePlacement::fillDestination);
+    if (ncaEngine != nullptr)
+        g.drawImage (ncaEngine->renderToImage(), getLocalBounds().toFloat(), juce::RectanglePlacement::fillDestination);
     else
         g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
 }

@@ -19,8 +19,6 @@ public:
 
     void updateFrequency (float currentFreq);
 
-    void updateStereoWidth (float currentStereoWidth);
-
     void updateStereoCorrelation (float currentStereoCorrelation);
 
     void updatePositionByPanning (juce::Rectangle<int> parentBounds);

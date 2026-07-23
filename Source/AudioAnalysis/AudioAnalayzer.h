@@ -7,7 +7,6 @@ public:
     float analyzeVolume (float currentLevel);
     float analyzePanning(float currentPan);
     float analyzeFrequency (float currentFreq);
-    float analyzeStereoWidth (float currentStereoWidth);
     float analyzeStereoCorrelation (float currentStereoCorrelation);
 
 private:
@@ -15,9 +14,7 @@ private:
     float smoothedPan = 0.0f;
     float smoothedFreq { 0.0f };
     float freqSmoothCoeff { 0.08f };
-    float smoothedStereoWidth { 0.0f };
     float smoothedStereoCorrelation { 1.0f };
-    float stereoWidthSmoothCoeff { 0.08f };
     float stereoCorrelationSmoothCoeff { 0.08f };
 
     static constexpr float levelGain = 4.0f;
