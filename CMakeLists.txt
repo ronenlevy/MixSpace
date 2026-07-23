@@ -35,7 +35,6 @@ set(SourceFiles
         Source/UI/BubbleComponent.h
         Source/UI/BubbleComponent.cpp
         Source/Models/BubbleState.h
-        Source/Models/BubbleState.cpp
         Source/Constants/FileNames.h
         Source/Constants/DefaultValues.h
         Source/AudioAnalysis/AudioAnalayzer.cpp
