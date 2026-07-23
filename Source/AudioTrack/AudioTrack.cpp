@@ -10,13 +10,6 @@ AudioTrack::AudioTrack (std::unique_ptr<juce::AudioFormatReader> reader,
     auto state = std::make_unique<BubbleState>();
     state->setName (cleanTrackName);
 
-    state->setColour (juce::Colour::fromHSV (
-        juce::Random::getSystemRandom().nextFloat(),
-        0.75f,
-        0.95f,
-        1.0f
-    ));
-
     auto bubble = std::make_unique<BubbleComponent> (*state);
 
     bubbleStates.push_back (std::move (state));
