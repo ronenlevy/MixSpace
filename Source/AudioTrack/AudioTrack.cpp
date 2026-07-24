@@ -34,6 +34,10 @@ void AudioTrack::prepareToPlay (int samplesPerBlockExpected, double sampleRate)
 void AudioTrack::getNextAudioBlock (const juce::AudioSourceChannelInfo& bufferToFill)
 {
     transportSource.getNextAudioBlock (bufferToFill);
+
+    if (muted.load())
+        bufferToFill.clearActiveBufferRegion();
+
     analyzeBuffer (bufferToFill);
 }
 
@@ -54,6 +58,21 @@ void AudioTrack::loopIfFinished()
         transportSource.setPosition (0.0);
         transportSource.start();
     }
+}
+
+void AudioTrack::setMuted (bool shouldBeMuted)
+{
+    muted.store (shouldBeMuted);
+}
+
+bool AudioTrack::isMuted() const
+{
+    return muted.load();
+}
+
+const juce::String& AudioTrack::getName() const
+{
+    return bubbleStates.front()->getName();
 }
 
 std::vector<std::unique_ptr<BubbleComponent>>& AudioTrack::getBubbles()

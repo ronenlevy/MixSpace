@@ -69,7 +69,7 @@ void BubbleComponent::updatePositionByFrequency (juce::Rectangle<int> parentBoun
                                      std::log (minFreq), std::log (maxFreq),
                                      static_cast<float> (parentBounds.getHeight()), 0.0f);
 
-    const auto y = centreY - bubbleSize / 2.0f;
+    const auto y = centreY - bubbleSize / 2.0f + static_cast<float> (parentBounds.getY());
 
     setTopLeftPosition (getX(), static_cast<int> (y));
 }

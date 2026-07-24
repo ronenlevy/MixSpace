@@ -34,6 +34,10 @@ set(SourceFiles
         Source/MainComponent.cpp
         Source/UI/BubbleComponent.h
         Source/UI/BubbleComponent.cpp
+        Source/UI/TrackStrip.h
+        Source/UI/TrackStrip.cpp
+        Source/UI/TrackControlPanel.h
+        Source/UI/TrackControlPanel.cpp
         Source/Models/BubbleState.h
         Source/Constants/FileNames.h
         Source/Constants/DefaultValues.h

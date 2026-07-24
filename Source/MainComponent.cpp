@@ -44,6 +44,8 @@ MainComponent::MainComponent (const juce::String& folderName)
     setSize(Window::defaultWidth, Window::defaultHeight);
     loadNcaBackground();
 
+    addAndMakeVisible (trackControlPanel);
+
     formatManager.registerBasicFormats();
 
     if (folderName.isNotEmpty())
@@ -153,6 +155,9 @@ void MainComponent::loadWavFileByName (const juce::String& fileName)
     // Start playback immediately.
     track->start();
 
+    // Add this track's controls (currently just mute) to the toolbar.
+    trackControlPanel.addTrack (*track);
+
     // Store ownership of the track for the application's lifetime.
     tracks.push_back (std::move (track));
 }
@@ -258,6 +263,8 @@ void MainComponent::paint (juce::Graphics& g)
 
 void MainComponent::resized()
 {
+    trackControlPanel.setBounds (getLocalBounds().removeFromTop (Window::toolbarHeight));
+
     for (auto& track : tracks)
     {
         for (auto& bubble : track->getBubbles())

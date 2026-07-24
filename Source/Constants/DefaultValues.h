@@ -4,6 +4,7 @@ namespace Window
 {
     inline constexpr auto defaultWidth = 1350;
     inline constexpr auto defaultHeight = 900;
+    inline constexpr auto toolbarHeight = 40;
 }
 
 namespace DefaultBubble {

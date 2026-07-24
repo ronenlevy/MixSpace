@@ -22,6 +22,11 @@ public:
     void start();
     void loopIfFinished();
 
+    void setMuted (bool shouldBeMuted);
+    bool isMuted() const;
+
+    const juce::String& getName() const;
+
     std::vector<std::unique_ptr<BubbleComponent>>& getBubbles();
 
     float getCurrentLevel() const;
@@ -49,6 +54,7 @@ private:
     std::atomic<float> currentPan { 0.0f };
     std::atomic<float> currentFreq { 0.0f };
     std::atomic<float> currentStereoCorrelation { 0.0f };
+    std::atomic<bool> muted { false };
 
 
     double currentSampleRate { 44100.0 };

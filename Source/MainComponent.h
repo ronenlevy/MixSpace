@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "AudioTrack/AudioTrack.h"
 #include "NCAbackground/NcaEngine.h"
+#include "UI/TrackControlPanel.h"
 
 //==============================================================================
 class MainComponent final : public juce::AudioAppComponent,
@@ -37,6 +38,8 @@ private:
     juce::File separatedStemsFolder;
 
     std::unique_ptr<NcaEngine> ncaEngine;
+
+    TrackControlPanel trackControlPanel;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
 };
