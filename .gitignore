@@ -1,0 +1,20 @@
+# Python (stem separation scripts)
+Py_scripts/venv/
+Py_scripts/__pycache__/
+*.pyc
+
+# Downloaded AI model weights (large binaries, fetched by setup, not source)
+Models/*.th
+Models/*.ckpt
+Models/*.onnx
+Models/*.pth
+Models/download_checks.json
+
+# Generated stems (output of the separation pipeline, not source)
+OutputStems/*
+
+# Personal full-song test material, not part of the app
+FullSongsToTest/*
+
+# macOS
+.DS_Store

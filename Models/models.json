@@ -1,0 +1,32 @@
+{
+    "models": [
+        {
+            "key": "demucs_v4",
+            "displayName": "Demucs v4 (htdemucs)",
+            "modelFilename": "htdemucs.yaml",
+            "stems": ["vocals", "drums", "bass", "other"],
+            "inputType": "full_mix"
+        },
+        {
+            "key": "mdx23c",
+            "displayName": "MDX23C (InstVoc HQ)",
+            "modelFilename": "MDX23C-8KFFT-InstVoc_HQ.ckpt",
+            "stems": ["vocals", "instrumental"],
+            "inputType": "full_mix"
+        },
+        {
+            "key": "htdemucs_6s",
+            "displayName": "Demucs v4 (htdemucs_6s)",
+            "modelFilename": "htdemucs_6s.yaml",
+            "stems": ["vocals", "drums", "bass", "guitar", "piano", "other"],
+            "inputType": "full_mix"
+        },
+        {
+            "key": "mdx_drum",
+            "displayName": "MDX23C DrumSep (aufr33-jarredou)",
+            "modelFilename": "MDX23C-DrumSep-aufr33-jarredou.ckpt",
+            "stems": ["kick", "snare", "toms", "hh", "ride", "crash"],
+            "inputType": "drums_stem"
+        }
+    ]
+}
