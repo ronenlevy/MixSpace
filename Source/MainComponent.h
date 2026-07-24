@@ -2,7 +2,7 @@
 
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "AudioTrack/AudioTrack.h"
-#include "Background/NcaEngine.h"
+#include "NCAbackground/NcaEngine.h"
 
 //==============================================================================
 class MainComponent final : public juce::AudioAppComponent,

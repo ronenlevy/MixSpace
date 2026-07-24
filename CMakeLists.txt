@@ -41,12 +41,9 @@ set(SourceFiles
         Source/AudioAnalysis/AudioAnalayzer.h
         Source/AudioTrack/AudioTrack.cpp
         Source/AudioTrack/AudioTrack.h
-        Source/PreAnalysis/PreAnalysis.h
-        Source/PreAnalysis/Layouts/TrackLayout.h
-        Source/PreAnalysis/Layouts/BubbleLayout.h
-        Source/Background/NcaParams.h
-        Source/Background/NcaEngine.h
-        Source/Background/NcaEngine.cpp
+        Source/NCAbackground/NcaParams.h
+        Source/NCAbackground/NcaEngine.h
+        Source/NCAbackground/NcaEngine.cpp
 )
 
 # Texture NCA background: ONNX Runtime (installed via Homebrew)
