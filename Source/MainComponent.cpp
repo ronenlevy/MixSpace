@@ -149,6 +149,10 @@ void MainComponent::loadWavFileByName (const juce::String& fileName)
     for (auto& bubble : track->getBubbles())
         addAndMakeVisible (*bubble);
 
+    // Keep the toolbar clickable -- newly added bubbles would otherwise sit
+    // on top of it in z-order and steal clicks meant for its buttons.
+    trackControlPanel.toFront (false);
+
     // Register the track as an input of the global audio mixer.
     mixerSource.addInputSource (track.get(), false);
 
