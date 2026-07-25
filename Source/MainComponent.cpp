@@ -267,7 +267,7 @@ void MainComponent::paint (juce::Graphics& g)
 
 void MainComponent::resized()
 {
-    trackControlPanel.setBounds (getLocalBounds().removeFromTop (Window::toolbarHeight));
+    trackControlPanel.setBounds (getLocalBounds().removeFromBottom (Window::toolbarHeight));
 
     for (auto& track : tracks)
     {
