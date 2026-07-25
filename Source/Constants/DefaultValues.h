@@ -14,5 +14,5 @@ namespace DefaultBubble {
 namespace DefaultNca {
     inline constexpr auto gridSize = 256;
     inline constexpr auto stepsPerFrame = 2;
-    inline constexpr auto baselineSpeed = 0.2f;
+    inline constexpr auto baselineSpeed = 0.3f;
 }
