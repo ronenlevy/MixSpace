@@ -1,13 +1,17 @@
 """
-Separate a song (kept in the main MixSpace folder) into stems using a locally
-downloaded AI model.
+Separate a song into stems using a locally downloaded AI model. The song can
+either be a bare name kept in the main MixSpace folder, or a full path to an
+audio file anywhere on disk.
 
 Usage:
-    venv/bin/python separate.py <name> --model <model_key>
-    venv/bin/python separate.py <name> --full
+    venv/bin/python separate.py <name_or_path> --model <model_key>
+    venv/bin/python separate.py <name_or_path> --full
     venv/bin/python separate.py --list-models
 
-<name> is the song's filename without extension, e.g. "sample1" for sample1.wav.
+<name_or_path> is either the song's filename without extension (e.g.
+"sample1" for sample1.wav, kept in the main MixSpace folder), or a full path
+to an audio file anywhere on disk. Either way, the output folder is named
+after the file's own base name.
 
 --model runs a single model, writing into OutputStems/<name>/<model_key>/.
 
@@ -57,6 +61,21 @@ def find_source_file(name: str) -> Path:
     )
 
 
+def resolve_source(name_or_path: str) -> tuple[Path, str]:
+    """Resolves the audio source file and the stem name used for the output
+    folder. Accepts either a bare name (looked up in PROJECT_ROOT, as
+    find_source_file always has) or a full path to an audio file anywhere
+    on disk -- either way, the output folder is named after the file's own
+    base name, never the full path.
+    """
+    as_path = Path(name_or_path)
+    if as_path.is_absolute():
+        if not as_path.is_file():
+            raise FileNotFoundError(f"No such file: {as_path}")
+        return as_path, as_path.stem
+    return find_source_file(name_or_path), name_or_path
+
+
 def run_model(source_file: Path, model_key: str, output_dir: Path) -> list[Path]:
     """Runs one model on one input file, writing clean-named stems into output_dir."""
     from audio_separator.separator import Separator
@@ -82,14 +101,14 @@ def run_model(source_file: Path, model_key: str, output_dir: Path) -> list[Path]
 
 
 def separate_single_model(name: str, model_key: str) -> list[Path]:
-    source_file = find_source_file(name)
-    output_dir = OUTPUT_STEMS_DIR / name / model_key
+    source_file, stem_name = resolve_source(name)
+    output_dir = OUTPUT_STEMS_DIR / stem_name / model_key
     return run_model(source_file, model_key, output_dir)
 
 
 def separate_full_pipeline(name: str) -> list[Path]:
-    source_file = find_source_file(name)
-    output_dir = OUTPUT_STEMS_DIR / name
+    source_file, stem_name = resolve_source(name)
+    output_dir = OUTPUT_STEMS_DIR / stem_name
     output_dir.mkdir(parents=True, exist_ok=True)
 
     run_model(source_file, PRIMARY_MODEL_KEY, output_dir)
@@ -111,7 +130,7 @@ def separate_full_pipeline(name: str) -> list[Path]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("name", nargs="?", help="Source file name without extension, e.g. 'sample1'")
+    parser.add_argument("name", nargs="?", help="Source file name without extension (e.g. 'sample1'), or a full path to an audio file anywhere on disk")
     parser.add_argument("--model", help="Model key from Models/models.json, e.g. 'demucs_v4' or 'mdx23c'")
     parser.add_argument(
         "--full",

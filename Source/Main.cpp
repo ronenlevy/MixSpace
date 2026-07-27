@@ -1,4 +1,4 @@
-#include "MainComponent.h"
+#include "AppRoot.h"
 
 /*
     MixSpaceApplication
@@ -13,18 +13,18 @@
     - responding to system quit requests
 
     This class should stay lightweight. It should only manage application-level
-    concerns, such as creating MainWindow and connecting it to MainComponent.
+    concerns, such as creating MainWindow and connecting it to AppRoot.
 
     This class should NOT contain:
     - audio processing logic
     - audio analysis logic
     - bubble visualization logic
-    - file loading logic
+    - filesystem/file-picking logic
     - track management logic
     - DSP or ML logic
 
-    In the current architecture, those responsibilities belong to MainComponent,
-    AudioTrack, AudioAnalyzer, BubbleState, and BubbleComponent.
+    In the current architecture, those responsibilities belong to AppRoot,
+    MainComponent, AudioTrack, AudioAnalyzer, BubbleState, and BubbleComponent.
 
     Future rule:
     If new functionality is related to the musical/audio behavior of the app,
@@ -44,21 +44,7 @@ public:
     {
         juce::ignoreUnused (commandLine);
 
-        // --folder_name <name> points the app at OutputStems/<name>/ instead
-        // of the hardcoded demo files (see MainComponent).
-        juce::String folderName;
-        const auto args = getCommandLineParameterArray();
-
-        for (int i = 0; i < args.size(); ++i)
-        {
-            if (args[i] == "--folder_name" && i + 1 < args.size())
-            {
-                folderName = args[i + 1];
-                break;
-            }
-        }
-
-        mainWindow.reset (new MainWindow (getApplicationName(), folderName));
+        mainWindow.reset (new MainWindow (getApplicationName()));
     }
 
     void shutdown() override
@@ -81,14 +67,14 @@ public:
     class MainWindow final : public juce::DocumentWindow
     {
     public:
-        explicit MainWindow (juce::String name, const juce::String& folderName = {})
+        explicit MainWindow (juce::String name)
             : DocumentWindow (name,
                                juce::Desktop::getInstance().getDefaultLookAndFeel()
                                    .findColour (juce::ResizableWindow::backgroundColourId),
                                DocumentWindow::allButtons)
         {
             setUsingNativeTitleBar (true);
-            setContentOwned (new MainComponent (folderName), true);
+            setContentOwned (new AppRoot(), true);
 
            #if JUCE_IOS || JUCE_ANDROID
             setFullScreen (true);

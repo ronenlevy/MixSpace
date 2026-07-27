@@ -30,8 +30,14 @@ CPMAddPackage(
 # Make sure you include any new source files here
 set(SourceFiles
         Source/Main.cpp
+        Source/AppRoot.h
+        Source/AppRoot.cpp
         Source/MainComponent.h
         Source/MainComponent.cpp
+        Source/UI/StartScreenComponent.h
+        Source/UI/StartScreenComponent.cpp
+        Source/StemSeparation/StemSeparationRunner.h
+        Source/StemSeparation/StemSeparationRunner.cpp
         Source/UI/BubbleComponent.h
         Source/UI/BubbleComponent.cpp
         Source/UI/TrackStrip.h

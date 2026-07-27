@@ -10,7 +10,7 @@ class MainComponent final : public juce::AudioAppComponent,
                              private juce::Timer
 {
 public:
-    explicit MainComponent (const juce::String& folderName = {});
+    MainComponent (std::unique_ptr<NcaEngine> ncaEngineToUse, std::vector<juce::File> stemFiles);
     ~MainComponent() override;
 
     //==============================================================================
@@ -24,18 +24,13 @@ public:
 
 private:
     //==============================================================================
-    juce::File findFileByName (const juce::String& pattern) const;
-    juce::File findOutputStemsFolder (const juce::String& folderName) const;
-    void loadWavFileByName(const juce::String& fileName);
-    void loadSeparatedStemsFromFolder (const juce::String& folderName);
-    void loadNcaBackground();
+    void loadWavFile (const juce::File& file);
     void timerCallback() override;
 
     //==============================================================================
     juce::AudioFormatManager formatManager;
     juce::MixerAudioSource mixerSource;
     std::vector<std::unique_ptr<AudioTrack>> tracks;
-    juce::File separatedStemsFolder;
 
     std::unique_ptr<NcaEngine> ncaEngine;
 
