@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cmath>
 #include <juce_gui_basics/juce_gui_basics.h>
 
 class BubbleState
@@ -52,19 +51,14 @@ public:
         return frequency;
     }
 
-    /// Low frequencies read as dark blue, high frequencies as sky blue, blended
-    /// logarithmically (matching how pitch is perceived and how the bubble's
-    /// own vertical position is mapped from frequency).
+    void setColour (juce::Colour newColour)
+    {
+        colour = newColour;
+    }
+
     juce::Colour getColour() const
     {
-        constexpr float minFreq = 20.0f;
-        constexpr float maxFreq = 15000.0f;
-        const auto limitedFreq = juce::jlimit (minFreq, maxFreq, frequency);
-
-        const auto t = (std::log (limitedFreq) - std::log (minFreq))
-                      / (std::log (maxFreq) - std::log (minFreq));
-
-        return juce::Colours::darkblue.interpolatedWith (juce::Colours::skyblue, t);
+        return colour;
     }
 
     void setStereoCorrelation (float newStereoCorrelation)
@@ -89,4 +83,6 @@ private:
     float frequency { 80.0f };
 
     float stereoCorrelation { 1.0f };
+
+    juce::Colour colour = juce::Colours::orange;
 };

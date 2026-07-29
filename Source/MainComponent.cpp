@@ -140,7 +140,7 @@ void MainComponent::timerCallback()
 
         for (auto& bubble : track->getBubbles())
         {
-            bubble->updateSizeByVolume (track->getCurrentLevel());
+            bubble->updateSizeByVolume (track->getCurrentLevel(), track->getCurrentFreq());
             bubble->updatePanning (track->getCurrentPan());
             bubble->updateFrequency (track->getCurrentFreq());
 

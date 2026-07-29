@@ -13,7 +13,7 @@ class BubbleComponent : public juce::Component
 public:
     BubbleComponent(BubbleState& newState);
 
-    void updateSizeByVolume(float currentLevel);
+    void updateSizeByVolume (float currentLevel, float currentFreq);
 
     void updatePanning(float currentPan);
 

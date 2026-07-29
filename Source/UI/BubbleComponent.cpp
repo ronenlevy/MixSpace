@@ -7,8 +7,8 @@ BubbleComponent::BubbleComponent(BubbleState& bubble_state): state (bubble_state
     setSize (160, 160);
 }
 
-void BubbleComponent::updateSizeByVolume(float currentLevel) {
-    auto smoothedLevel = audioAnalyzer.analyzeVolume(currentLevel);
+void BubbleComponent::updateSizeByVolume (float currentLevel, float currentFreq) {
+    auto smoothedLevel = audioAnalyzer.analyzeVolume (currentLevel, currentFreq);
     state.setVolume (smoothedLevel);
     visible = (smoothedLevel > DefaultBubble::silenceThresholdVisibility);
 }
@@ -108,7 +108,20 @@ void BubbleComponent::paint (juce::Graphics& g)
             radius * 2.0f
         };
 
-        g.setColour (state.getColour().withAlpha (alpha));
+        // Dense/vivid at the centre, fading toward pale near the rim --
+        // brightness stays constant (so it never drifts toward black);
+        // saturation and alpha drop instead. The gradient's reach is tied to
+        // the wider (horizontal) extent, not just the vertical radius, so
+        // flattened/wide ellipses fade across their full width instead of
+        // showing a small coloured core surrounded by flat white.
+        const auto baseColour = state.getColour();
+        juce::ColourGradient centreToEdgeGradient (
+            baseColour.withSaturation (1.0f).withAlpha (alpha), centre.x, centre.y,
+            baseColour.withSaturation (0.3f).withAlpha (alpha * 0.7f),
+            centre.x + radius * widthMultiplier, centre.y,
+            true);
+
+        g.setGradientFill (centreToEdgeGradient);
         g.fillEllipse (bubbleBounds);
 
         g.setColour (juce::Colours::white.withAlpha (alpha));
