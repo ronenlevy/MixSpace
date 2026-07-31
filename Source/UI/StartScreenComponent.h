@@ -3,6 +3,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "../NCAbackground/NcaEngine.h"
 #include "../StemSeparation/StemSeparationRunner.h"
+#include "GlassButtonLookAndFeel.h"
 
 /**
  * The app's launch screen: either pick a folder that already contains stems,
@@ -28,6 +29,7 @@ private:
     void chooseSourceFile();
     void startSeparation();
     void setControlsEnabled (bool enabled);
+    void rebuildControlsGlow();
 
     std::unique_ptr<NcaEngine> ncaEngine;
     std::unique_ptr<juce::FileChooser> fileChooser;
@@ -46,6 +48,19 @@ private:
     StemSeparationRunner separationRunner;
 
     juce::TextButton startButton { "Start" };
+
+    GlassButtonLookAndFeel lookAndFeel;
+
+    // Bounds of the control cluster, computed once in resized() so the
+    // background glow stays centred on it.
+    juce::Rectangle<int> controlsArea;
+
+    // The soft translucent glow behind the controls, pre-rendered (with a
+    // genuinely blurred edge, not a crisp shape) into an image once in
+    // resized() rather than redrawn from scratch every animation frame --
+    // it never changes between resizes, only paint() drawing it does.
+    juce::Image controlsGlow;
+    juce::Rectangle<float> controlsGlowBounds;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (StartScreenComponent)
 };

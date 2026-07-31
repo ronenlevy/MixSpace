@@ -30,6 +30,22 @@ void BubbleComponent::updateStereoCorrelation (float currentStereoCorrelation)
     state.setStereoCorrelation (smoothedStereoCorrelation);
 }
 
+void BubbleComponent::updateCrestFactor (float currentCrestFactor)
+{
+    auto smoothedCrestFactor = audioAnalyzer.analyzeCrestFactor (currentCrestFactor);
+    state.setCrestFactor (smoothedCrestFactor);
+}
+
+void BubbleComponent::updateForwardness (float newForwardness)
+{
+    state.setForwardness (newForwardness);
+}
+
+DepthCue BubbleComponent::currentDepthCue() const
+{
+    return { state.getVolume(), state.getCrestFactor(), state.getFrequency() };
+}
+
 void BubbleComponent::updatePositionByPanning (juce::Rectangle<int> parentBounds)
 {
     // Large enough to contain the biggest possible bubble (radius up to 150,
@@ -79,7 +95,18 @@ void BubbleComponent::paint (juce::Graphics& g)
     if (visible) {
         ///// just initiate the alpha and radius to //////
         ///// not call the function every time in the scope /////
-        const auto alpha = state.getAlpha() * 0.5f; /// 0.5 makes transparenty in the feuture this will be the measure for who is closer!!! so when ill do it i want that the 0.5 will be changed to a number that will get evaluated by how close the instrument/channel is comper to all of the others
+        // Forwardness (relative front-to-back rank among currently active
+        // tracks, from DepthRanker via MainComponent) drives how opaque the
+        // bubble is: more "forward" stays closer to solid so it can actually
+        // cover what's behind it, not just look a bit less see-through.
+        // Paint order (MainComponent reorders z-order with toFront() using
+        // the same ranking) is the other half of that -- opacity alone can't
+        // fake occlusion if a further-back bubble still paints on top.
+        constexpr float minForwardnessOpacity = 0.4f;
+        constexpr float maxForwardnessOpacity = 0.97f;
+        const auto forwardnessOpacity = juce::jmap (state.getForwardness(),
+            0.0f, 1.0f, minForwardnessOpacity, maxForwardnessOpacity);
+        const auto alpha = state.getAlpha() * forwardnessOpacity;
         const auto radius = state.getRadius();
         ///// ---------------------------- /////
 
@@ -114,10 +141,22 @@ void BubbleComponent::paint (juce::Graphics& g)
         // the wider (horizontal) extent, not just the vertical radius, so
         // flattened/wide ellipses fade across their full width instead of
         // showing a small coloured core surrounded by flat white.
+        //
+        // How much alpha survives out at the rim is also tied to forwardness:
+        // overlaps between bubbles happen near the rim, not the centre, so a
+        // fixed rim fade would undercut occlusion right where it matters --
+        // a forward bubble needs to stay solid out to its edge to actually
+        // block what's behind it there, while a further-back bubble should
+        // keep fading out, reinforcing that it sits behind.
+        constexpr float minRimAlphaRetention = 0.45f;
+        constexpr float maxRimAlphaRetention = 0.97f;
+        const auto rimAlphaRetention = juce::jmap (state.getForwardness(),
+            0.0f, 1.0f, minRimAlphaRetention, maxRimAlphaRetention);
+
         const auto baseColour = state.getColour();
         juce::ColourGradient centreToEdgeGradient (
             baseColour.withSaturation (1.0f).withAlpha (alpha), centre.x, centre.y,
-            baseColour.withSaturation (0.3f).withAlpha (alpha * 0.7f),
+            baseColour.withSaturation (0.3f).withAlpha (alpha * rimAlphaRetention),
             centre.x + radius * widthMultiplier, centre.y,
             true);
 
@@ -125,9 +164,9 @@ void BubbleComponent::paint (juce::Graphics& g)
         g.fillEllipse (bubbleBounds);
 
         g.setColour (juce::Colours::white.withAlpha (alpha));
-        g.drawEllipse (bubbleBounds, 2.0f);
-        g.setColour (juce::Colours::black);
-        g.setFont (25.0f);
+        g.drawEllipse (bubbleBounds, juce::jmax (1.0f, radius * 0.02f));
+        g.setColour (juce::Colours::white);
+        g.setFont (juce::jmax (10.0f, radius * 0.3f));
         g.drawFittedText (state.getName(),
                           bubbleBounds.toNearestInt(),
                           juce::Justification::centred,

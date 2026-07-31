@@ -36,10 +36,14 @@ set(SourceFiles
         Source/MainComponent.cpp
         Source/UI/StartScreenComponent.h
         Source/UI/StartScreenComponent.cpp
+        Source/UI/GlassButtonLookAndFeel.h
+        Source/UI/GlassButtonLookAndFeel.cpp
         Source/StemSeparation/StemSeparationRunner.h
         Source/StemSeparation/StemSeparationRunner.cpp
         Source/UI/BubbleComponent.h
         Source/UI/BubbleComponent.cpp
+        Source/UI/BubbleDepthPresenter.h
+        Source/UI/BubbleDepthPresenter.cpp
         Source/UI/TrackStrip.h
         Source/UI/TrackStrip.cpp
         Source/UI/TrackControlPanel.h
@@ -49,8 +53,12 @@ set(SourceFiles
         Source/Constants/DefaultValues.h
         Source/AudioAnalysis/AudioAnalayzer.cpp
         Source/AudioAnalysis/AudioAnalayzer.h
+        Source/AudioAnalysis/DepthRanker.cpp
+        Source/AudioAnalysis/DepthRanker.h
         Source/AudioTrack/AudioTrack.cpp
         Source/AudioTrack/AudioTrack.h
+        Source/AudioTrack/TrackColourPalette.cpp
+        Source/AudioTrack/TrackColourPalette.h
         Source/NCAbackground/NcaParams.h
         Source/NCAbackground/NcaEngine.h
         Source/NCAbackground/NcaEngine.cpp

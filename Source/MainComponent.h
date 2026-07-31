@@ -4,6 +4,7 @@
 #include "AudioTrack/AudioTrack.h"
 #include "NCAbackground/NcaEngine.h"
 #include "UI/TrackControlPanel.h"
+#include "UI/BubbleDepthPresenter.h"
 
 //==============================================================================
 class MainComponent final : public juce::AudioAppComponent,
@@ -34,6 +35,7 @@ private:
 
     std::unique_ptr<NcaEngine> ncaEngine;
 
+    BubbleDepthPresenter bubbleDepthPresenter;
     TrackControlPanel trackControlPanel;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)

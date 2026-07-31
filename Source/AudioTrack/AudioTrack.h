@@ -11,7 +11,8 @@ class AudioTrack : public juce::AudioSource
 {
 public:
     AudioTrack (std::unique_ptr<juce::AudioFormatReader> reader,
-                const juce::String& trackName);
+                const juce::String& trackName,
+                int colourIndex);
 
     ~AudioTrack() override = default;
 
@@ -33,6 +34,7 @@ public:
     float getCurrentPan() const;
     float getCurrentFreq() const;
     float getCurrentStereoCorrelation() const;
+    float getCurrentCrestFactor() const;
 
 private:
     void analyzeBuffer (const juce::AudioSourceChannelInfo& bufferToFill);
@@ -54,6 +56,7 @@ private:
     std::atomic<float> currentPan { 0.0f };
     std::atomic<float> currentFreq { 0.0f };
     std::atomic<float> currentStereoCorrelation { 0.0f };
+    std::atomic<float> currentCrestFactor { 1.0f };
     std::atomic<bool> muted { false };
 
 

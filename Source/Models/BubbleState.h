@@ -18,6 +18,11 @@ public:
         volume = juce::jlimit (0.0f, 1.0f, newVolume);
     }
 
+    float getVolume() const
+    {
+        return volume;
+    }
+
     void setPan (float newPan)
     {
         pan = juce::jlimit (-1.0f, 1.0f, newPan);
@@ -71,6 +76,30 @@ public:
         return stereoCorrelation;
     }
 
+    void setCrestFactor (float newCrestFactor)
+    {
+        crestFactor = juce::jlimit (1.0f, 6.0f, newCrestFactor);
+    }
+
+    float getCrestFactor() const
+    {
+        return crestFactor;
+    }
+
+    // Relative front-to-back rank among the currently active bubbles, in
+    // [0, 1] -- 1 is the most "forward". Computed across all tracks at once
+    // by DepthRanker, so BubbleState just holds the result; it can't compute
+    // this itself since it only knows about one track.
+    void setForwardness (float newForwardness)
+    {
+        forwardness = juce::jlimit (0.0f, 1.0f, newForwardness);
+    }
+
+    float getForwardness() const
+    {
+        return forwardness;
+    }
+
 private:
     juce::String name = "Bubble";
 
@@ -83,6 +112,8 @@ private:
     float frequency { 80.0f };
 
     float stereoCorrelation { 1.0f };
+    float crestFactor { 1.0f };
+    float forwardness { 0.5f };
 
     juce::Colour colour = juce::Colours::orange;
 };

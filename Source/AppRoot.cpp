@@ -3,6 +3,7 @@
 #include "UI/StartScreenComponent.h"
 #include "Constants/DefaultValues.h"
 #include "Constants/FileNames.h"
+#include <algorithm>
 
 AppRoot::AppRoot()
 {
@@ -80,6 +81,12 @@ std::vector<juce::File> AppRoot::resolveStemFiles (const juce::File& stemsFolder
 
     for (const auto& file : stemsFolder.findChildFiles (juce::File::findFiles, false, "*.wav"))
         files.push_back (file);
+
+    // Ronen - sorting the files in the folder by letters
+    std::sort (files.begin(), files.end(), [] (const juce::File& a, const juce::File& b)
+    {
+        return a.getFileName() < b.getFileName();
+    });
 
     return files;
 }

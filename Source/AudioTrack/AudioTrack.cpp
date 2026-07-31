@@ -1,24 +1,18 @@
 #include "AudioTrack.h"
+#include "TrackColourPalette.h"
 #include "../Constants/DefaultValues.h"
 #include <cmath>
 
 AudioTrack::AudioTrack (std::unique_ptr<juce::AudioFormatReader> reader,
-                        const juce::String& trackName)
+                        const juce::String& trackName,
+                        int colourIndex)
 {
     const auto cleanTrackName = juce::File (trackName).getFileNameWithoutExtension();
 
     auto state = std::make_unique<BubbleState>();
     state->setName (cleanTrackName);
 
-    // Random hue per track -- distinct colours are simpler to tell apart
-    // than a frequency-derived gradient, and which colour lands on which
-    // track doesn't need to mean anything.
-    state->setColour (juce::Colour::fromHSV (
-        juce::Random::getSystemRandom().nextFloat(),
-        0.75f,
-        0.95f,
-        1.0f
-    ));
+    state->setColour (TrackColourPalette::colourFor (colourIndex));
 
     auto bubble = std::make_unique<BubbleComponent> (*state);
 
@@ -109,12 +103,17 @@ float AudioTrack::getCurrentStereoCorrelation() const {
     return currentStereoCorrelation.load();
 }
 
+float AudioTrack::getCurrentCrestFactor() const {
+    return currentCrestFactor.load();
+}
+
 
 void AudioTrack::analyzeBuffer (const juce::AudioSourceChannelInfo& bufferToFill)
 {
 
     // calculate currentLevel
     float peakRms = 0.0f;
+    float peakMagnitude = 0.0f;
 
     for (int channel = 0; channel < bufferToFill.buffer->getNumChannels(); ++channel)
     {
@@ -124,8 +123,22 @@ void AudioTrack::analyzeBuffer (const juce::AudioSourceChannelInfo& bufferToFill
             bufferToFill.numSamples);
 
         peakRms = juce::jmax (peakRms, rms);
+
+        const auto magnitude = bufferToFill.buffer->getMagnitude (
+            channel,
+            bufferToFill.startSample,
+            bufferToFill.numSamples);
+
+        peakMagnitude = juce::jmax (peakMagnitude, magnitude);
     }
     currentLevel.store (peakRms);
+
+    // Crest factor (peak / RMS) approximates how transient this block is: a
+    // sharp attack (snare, pluck) has a peak well above its RMS, a sustained
+    // or heavily compressed sound has peak close to RMS. Used downstream as
+    // a depth cue -- sharper transients read as more "forward" in a mix.
+    const auto crestFactor = peakRms > 0.0f ? peakMagnitude / peakRms : 1.0f;
+    currentCrestFactor.store (juce::jlimit (1.0f, 6.0f, crestFactor));
 
 
     // calculate stereo properties

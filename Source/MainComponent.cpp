@@ -83,7 +83,9 @@ void MainComponent::loadWavFile (const juce::File& file)
         return;
 
     // Create a new AudioTrack that owns the playback and analysis logic.
-    auto track = std::make_unique<AudioTrack> (std::move (reader), file.getFileName());
+    // Colour index is this track's position in load order, so colours are
+    // assigned from the fixed palette in a stable, predictable sequence.
+    auto track = std::make_unique<AudioTrack> (std::move (reader), file.getFileName(), (int) tracks.size());
 
     // Add the track's bubble to the UI.
     for (auto& bubble : track->getBubbles())
@@ -134,6 +136,8 @@ void MainComponent::timerCallback()
 {
     // remember - there might be more than of bubble for a track in the future so we update
     // for every track - for every bubble in a track
+    std::vector<BubbleComponent*> allBubbles;
+
     for (auto& track : tracks)
     {
         track->loopIfFinished();
@@ -143,14 +147,25 @@ void MainComponent::timerCallback()
             bubble->updateSizeByVolume (track->getCurrentLevel(), track->getCurrentFreq());
             bubble->updatePanning (track->getCurrentPan());
             bubble->updateFrequency (track->getCurrentFreq());
+            bubble->updateStereoCorrelation (track->getCurrentStereoCorrelation());
+            bubble->updateCrestFactor (track->getCurrentCrestFactor());
 
             bubble->updatePositionByPanning (getLocalBounds());
             bubble->updatePositionByFrequency (getLocalBounds());
-            bubble->updateStereoCorrelation (track->getCurrentStereoCorrelation());
 
-            bubble->repaint();
+            allBubbles.push_back (bubble.get());
         }
     }
+
+    // Ranks the bubbles front-to-back and reorders their z-order so the most
+    // "forward" ones paint on top, actually occluding what's behind them --
+    // if that reordering happened, the toolbar needs to be re-raised above
+    // the bubbles again to stay clickable.
+    if (bubbleDepthPresenter.apply (allBubbles))
+        trackControlPanel.toFront (false);
+
+    for (auto* bubble : allBubbles)
+        bubble->repaint();
 
     if (ncaEngine != nullptr)
     {
