@@ -64,7 +64,7 @@ void AudioTrack::loopIfFinished()
     }
 }
 
-void AudioTrack::setMuted (bool shouldBeMuted)
+void AudioTrack::setMuted (const bool shouldBeMuted)
 {
     muted.store (shouldBeMuted);
 }
@@ -110,10 +110,18 @@ float AudioTrack::getCurrentCrestFactor() const {
 
 void AudioTrack::analyzeBuffer (const juce::AudioSourceChannelInfo& bufferToFill)
 {
+    const auto peaks = measurePeaks (bufferToFill);
 
-    // calculate currentLevel
-    float peakRms = 0.0f;
-    float peakMagnitude = 0.0f;
+    updateLevel (peaks.rms);
+    updateCrestFactor (peaks);
+    updatePan (bufferToFill);
+    updateStereoCorrelation (bufferToFill);
+    updateDominantFrequency (bufferToFill, peaks.rms);
+}
+
+PeakMeasurement AudioTrack::measurePeaks (const juce::AudioSourceChannelInfo& bufferToFill) const
+{
+    PeakMeasurement peaks;
 
     for (int channel = 0; channel < bufferToFill.buffer->getNumChannels(); ++channel)
     {
@@ -122,96 +130,103 @@ void AudioTrack::analyzeBuffer (const juce::AudioSourceChannelInfo& bufferToFill
             bufferToFill.startSample,
             bufferToFill.numSamples);
 
-        peakRms = juce::jmax (peakRms, rms);
+        peaks.rms = juce::jmax (peaks.rms, rms);
 
         const auto magnitude = bufferToFill.buffer->getMagnitude (
             channel,
             bufferToFill.startSample,
             bufferToFill.numSamples);
 
-        peakMagnitude = juce::jmax (peakMagnitude, magnitude);
+        peaks.magnitude = juce::jmax (peaks.magnitude, magnitude);
     }
-    currentLevel.store (peakRms);
 
+    return peaks;
+}
+
+void AudioTrack::updateLevel (float peakRms)
+{
+    currentLevel.store (peakRms);
+}
+
+void AudioTrack::updateCrestFactor (const PeakMeasurement& peaks)
+{
     // Crest factor (peak / RMS) approximates how transient this block is: a
     // sharp attack (snare, pluck) has a peak well above its RMS, a sustained
     // or heavily compressed sound has peak close to RMS. Used downstream as
     // a depth cue -- sharper transients read as more "forward" in a mix.
-    const auto crestFactor = peakRms > 0.0f ? peakMagnitude / peakRms : 1.0f;
+    const auto crestFactor = peaks.rms > 0.0f ? peaks.magnitude / peaks.rms : 1.0f;
     currentCrestFactor.store (juce::jlimit (DefaultAudio::crestFactorMin, DefaultAudio::crestFactorMax, crestFactor));
+}
 
-
-    // calculate stereo properties
-    if (bufferToFill.buffer->getNumChannels() >= 2)
-    {
-        const auto leftRms = bufferToFill.buffer->getRMSLevel (
-            0,
-            bufferToFill.startSample,
-            bufferToFill.numSamples);
-
-        const auto rightRms = bufferToFill.buffer->getRMSLevel (
-            1,
-            bufferToFill.startSample,
-            bufferToFill.numSamples);
-
-        const auto sum = leftRms + rightRms;
-
-        currentPan.store (sum > 0.0f ? (rightRms - leftRms) / sum : 0.0f);
-
-        // calculate stereoCorrelation
-        const auto* leftChannel = bufferToFill.buffer->getReadPointer (0, bufferToFill.startSample);
-        const auto* rightChannel = bufferToFill.buffer->getReadPointer (1, bufferToFill.startSample);
-
-        float leftEnergy = 0.0f;
-        float rightEnergy = 0.0f;
-        float crossEnergy = 0.0f;
-
-        for (int i = 0; i < bufferToFill.numSamples; ++i)
-        {
-            const auto left = leftChannel[i];
-            const auto right = rightChannel[i];
-
-            leftEnergy += left * left;
-            rightEnergy += right * right;
-            crossEnergy += left * right;
-        }
-
-        const auto denominator = std::sqrt (leftEnergy * rightEnergy);
-
-        const auto correlation = denominator > 0.0f
-            ? crossEnergy / denominator
-            : 0.0f;
-
-        currentStereoCorrelation.store (juce::jlimit (-1.0f, 1.0f, correlation));
-    }
-    else
+void AudioTrack::updatePan (const juce::AudioSourceChannelInfo& bufferToFill)
+{
+    if (bufferToFill.buffer->getNumChannels() < 2)
     {
         currentPan.store (0.0f);
-        currentStereoCorrelation.store (1.0f);
+        return;
     }
 
-
-    /// /////////////////////////////////////////////////////////////////
-    /// /////////////////////////////////////////////////////////////////
-    /// /////////////////////////////////////////////////////////////////
-    ///  everything from here is the new AI way to measure freaqency
-    // calculate currentFreq: dominant frequency via FFT peak-picking
-    const auto* leftChannel = bufferToFill.buffer->getReadPointer (
+    const auto leftRms = bufferToFill.buffer->getRMSLevel (
         0,
-        bufferToFill.startSample);
+        bufferToFill.startSample,
+        bufferToFill.numSamples);
+
+    const auto rightRms = bufferToFill.buffer->getRMSLevel (
+        1,
+        bufferToFill.startSample,
+        bufferToFill.numSamples);
+
+    const auto sum = leftRms + rightRms;
+    currentPan.store (sum > 0.0f ? (rightRms - leftRms) / sum : 0.0f);
+}
+
+void AudioTrack::updateStereoCorrelation (const juce::AudioSourceChannelInfo& bufferToFill)
+{
+    if (bufferToFill.buffer->getNumChannels() < 2)
+    {
+        currentStereoCorrelation.store (1.0f);
+        return;
+    }
+
+    const auto* leftChannel = bufferToFill.buffer->getReadPointer (0, bufferToFill.startSample);
+    const auto* rightChannel = bufferToFill.buffer->getReadPointer (1, bufferToFill.startSample);
+
+    float leftEnergy = 0.0f;
+    float rightEnergy = 0.0f;
+    float crossEnergy = 0.0f;
+
+    for (int i = 0; i < bufferToFill.numSamples; ++i)
+    {
+        const auto left = leftChannel[i];
+        const auto right = rightChannel[i];
+
+        leftEnergy += left * left;
+        rightEnergy += right * right;
+        crossEnergy += left * right;
+    }
+
+    const auto denominator = std::sqrt (leftEnergy * rightEnergy);
+    const auto correlation = denominator > 0.0f ? crossEnergy / denominator : 0.0f;
+
+    currentStereoCorrelation.store (juce::jlimit (-1.0f, 1.0f, correlation));
+}
+
+void AudioTrack::updateDominantFrequency (const juce::AudioSourceChannelInfo& bufferToFill, float peakRms)
+{
+    const auto* leftChannel = bufferToFill.buffer->getReadPointer (0, bufferToFill.startSample);
 
     for (int i = 0; i < bufferToFill.numSamples; ++i)
         pushNextSampleIntoFifo (leftChannel[i]);
 
-    if (nextFFTBlockReady)
-    {
-        nextFFTBlockReady = false;
+    if (! nextFFTBlockReady)
+        return;
 
-        // Skip near-silent blocks so the estimate holds its last value instead
-        // of chasing noise floor bins (the bubble is hidden below this level anyway).
-        if (peakRms >= DefaultBubble::silenceThresholdVisibility)
-            currentFreq.store (computeDominantFrequency());
-    }
+    nextFFTBlockReady = false;
+
+    // Skip near-silent blocks so the estimate holds its last value instead
+    // of chasing noise floor bins (the bubble is hidden below this level anyway).
+    if (peakRms >= DefaultBubble::silenceThresholdVisibility)
+        currentFreq.store (computeDominantFrequency());
 }
 
 void AudioTrack::pushNextSampleIntoFifo (float sample) noexcept

@@ -7,6 +7,14 @@
 #include "../UI/BubbleComponent.h"
 #include "../Models/BubbleState.h"
 
+// One block's peak RMS and peak sample magnitude -- the shared measurement
+// behind both currentLevel and crest factor, so they're only scanned once.
+struct PeakMeasurement
+{
+    float rms = 0.0f;
+    float magnitude = 0.0f;
+};
+
 class AudioTrack : public juce::AudioSource
 {
 public:
@@ -15,6 +23,8 @@ public:
                 int colourIndex);
 
     ~AudioTrack() override = default;
+
+    const juce::String& getName() const;
 
     void prepareToPlay (int samplesPerBlockExpected, double sampleRate) override;
     void getNextAudioBlock (const juce::AudioSourceChannelInfo& bufferToFill) override;
@@ -26,29 +36,17 @@ public:
     void setMuted (bool shouldBeMuted);
     bool isMuted() const;
 
-    const juce::String& getName() const;
-
-    std::vector<std::unique_ptr<BubbleComponent>>& getBubbles();
-
     float getCurrentLevel() const;
     float getCurrentPan() const;
     float getCurrentFreq() const;
     float getCurrentStereoCorrelation() const;
     float getCurrentCrestFactor() const;
 
+    std::vector<std::unique_ptr<BubbleComponent>>& getBubbles();
+
 private:
-    void analyzeBuffer (const juce::AudioSourceChannelInfo& bufferToFill);
-
-    /// /////////////////////////////////////////////////////////////////
-    /// AI add this segment for a better way to measure the frequency ///
-    /// /////////////////////////////////////////////////////////////////
-    // Dominant-frequency detection (replaces the old Zero Crossing Rate estimate).
-    void pushNextSampleIntoFifo (float sample) noexcept;
-    float computeDominantFrequency();
-    float interpolatePeakBin (int bin) const noexcept;
-    /// /////////////////////////////////////////////////////////////////
-    /// /////////////////////////////////////////////////////////////////
-
+    std::vector<std::unique_ptr<BubbleState>> bubbleStates;
+    std::vector<std::unique_ptr<BubbleComponent>> bubbles;
     std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
     juce::AudioTransportSource transportSource;
 
@@ -59,12 +57,24 @@ private:
     std::atomic<float> currentCrestFactor { 1.0f };
     std::atomic<bool> muted { false };
 
-
     double currentSampleRate { 44100.0 };
+
+    void analyzeBuffer (const juce::AudioSourceChannelInfo& bufferToFill);
+    PeakMeasurement measurePeaks (const juce::AudioSourceChannelInfo& bufferToFill) const;
+    void updateLevel (float peakRms);
+    void updateCrestFactor (const PeakMeasurement& peaks);
+    void updatePan (const juce::AudioSourceChannelInfo& bufferToFill);
+    void updateStereoCorrelation (const juce::AudioSourceChannelInfo& bufferToFill);
+    void updateDominantFrequency (const juce::AudioSourceChannelInfo& bufferToFill, float peakRms);
 
     /// /////////////////////////////////////////////////////////////////
     /// AI add this segment for a better way to measure the frequency ///
     /// /////////////////////////////////////////////////////////////////
+    // Dominant-frequency detection (replaces the old Zero Crossing Rate estimate).
+    void pushNextSampleIntoFifo (float sample) noexcept;
+    float computeDominantFrequency();
+    float interpolatePeakBin (int bin) const noexcept;
+
     // Dominant-frequency detection via FFT peak-picking (mono, left channel).
     static constexpr int fftOrder = 11;
     static constexpr int fftSize = 1 << fftOrder;
@@ -83,10 +93,6 @@ private:
     bool nextFFTBlockReady = false;
     /// /////////////////////////////////////////////////////////////////
     /// /////////////////////////////////////////////////////////////////
-
-
-    std::vector<std::unique_ptr<BubbleState>> bubbleStates;
-    std::vector<std::unique_ptr<BubbleComponent>> bubbles;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioTrack)
 };
