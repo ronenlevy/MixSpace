@@ -48,11 +48,13 @@ DepthCue BubbleComponent::currentDepthCue() const
 
 void BubbleComponent::updatePositionByPanning (juce::Rectangle<int> parentBounds)
 {
-    // Large enough to contain the biggest possible bubble (radius up to 150,
-    // width multiplier up to 4.7x) without JUCE clipping the ellipse to the
-    // component's own bounds.
-    const int bubbleWidth = 1420;
-    const int bubbleHeight = 310;
+    // Large enough to contain the biggest possible bubble without JUCE
+    // clipping the ellipse to the component's own bounds -- derived from
+    // BubbleState::maxRadius and maxWidthMultiplier (the same values paint()
+    // uses), plus a small margin.
+    constexpr int sizeMargin = 10;
+    const int bubbleWidth = (int) (BubbleState::maxRadius * 2.0f * maxWidthMultiplier) + sizeMargin;
+    const int bubbleHeight = (int) (BubbleState::maxRadius * 2.0f) + sizeMargin;
 
     constexpr float panSensitivity = 2.0f;
     const auto pan = juce::jlimit (-1.0f, 1.0f, state.getPan() * panSensitivity);
@@ -126,7 +128,7 @@ void BubbleComponent::paint (juce::Graphics& g)
         const auto decorrelation = juce::jlimit (0.0f, 1.0f,
             (1.0f - juce::jlimit (-1.0f, 1.0f, stereoCorrelation)) * 0.5f * widthSensitivity);
 
-        const auto widthMultiplier = juce::jmap (decorrelation, 0.0f, 1.0f, 1.0f, 4.7f);
+        const auto widthMultiplier = juce::jmap (decorrelation, 0.0f, 1.0f, 1.0f, maxWidthMultiplier);
 
         juce::Rectangle<float> bubbleBounds {
             centre.x - radius * widthMultiplier,

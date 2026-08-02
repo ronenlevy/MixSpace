@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <juce_core/juce_core.h>
+#include "../Constants/DefaultValues.h"
 
 // One frame's worth of already-smoothed, per-track signal that's relevant to
 // front-to-back depth. DepthRanker only compares tracks against each other --
@@ -41,9 +42,6 @@ private:
 
     std::vector<float> smoothedVisual;
     std::vector<float> smoothedOrder;
-
-    static constexpr float crestFactorMin = 1.0f;
-    static constexpr float crestFactorMax = 6.0f;
 
     // Presence-band emphasis: standard mixing-engineering territory (roughly
     // 2-5kHz) where elements are heard as "forward"/up-front -- boosting or

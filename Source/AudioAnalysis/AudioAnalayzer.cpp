@@ -1,4 +1,5 @@
 #include "AudioAnalayzer.h"
+#include "../Constants/DefaultValues.h"
 #include <cmath>
 
 // A-weighting: standard approximation of how loud a given frequency sounds
@@ -55,7 +56,7 @@ float AudioAnalyzer::analyzeCrestFactor (float currentCrestFactor)
     // transient-driven signal like volume, not a slowly-drifting one like
     // stereo width. Flat smoothing was crushing genuine transient spikes
     // (e.g. a snare hit) almost as fast as they appeared.
-    const auto target = juce::jlimit (1.0f, 6.0f, currentCrestFactor);
+    const auto target = juce::jlimit (DefaultAudio::crestFactorMin, DefaultAudio::crestFactorMax, currentCrestFactor);
     const auto coeff = target > smoothedCrestFactor ? attackCoeff : releaseCoeff;
     smoothedCrestFactor += (target - smoothedCrestFactor) * coeff;
     return smoothedCrestFactor;

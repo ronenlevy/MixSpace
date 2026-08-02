@@ -138,7 +138,7 @@ void AudioTrack::analyzeBuffer (const juce::AudioSourceChannelInfo& bufferToFill
     // or heavily compressed sound has peak close to RMS. Used downstream as
     // a depth cue -- sharper transients read as more "forward" in a mix.
     const auto crestFactor = peakRms > 0.0f ? peakMagnitude / peakRms : 1.0f;
-    currentCrestFactor.store (juce::jlimit (1.0f, 6.0f, crestFactor));
+    currentCrestFactor.store (juce::jlimit (DefaultAudio::crestFactorMin, DefaultAudio::crestFactorMax, crestFactor));
 
 
     // calculate stereo properties

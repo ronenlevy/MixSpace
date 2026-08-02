@@ -5,8 +5,8 @@
 float DepthRanker::rawScore (const DepthCue& cue) const
 {
     const auto normalizedCrest = juce::jmap (
-        juce::jlimit (crestFactorMin, crestFactorMax, cue.crestFactor),
-        crestFactorMin, crestFactorMax, 0.0f, 1.0f);
+        juce::jlimit (DefaultAudio::crestFactorMin, DefaultAudio::crestFactorMax, cue.crestFactor),
+        DefaultAudio::crestFactorMin, DefaultAudio::crestFactorMax, 0.0f, 1.0f);
 
     const auto octavesFromPresence = std::abs (std::log2 (
         juce::jmax (20.0f, cue.frequencyHz) / presenceCentreHz));

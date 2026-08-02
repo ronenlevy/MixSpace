@@ -16,3 +16,13 @@ namespace DefaultNca {
     inline constexpr auto stepsPerFrame = 1;
     inline constexpr auto baselineSpeed = 0.4f;
 }
+
+namespace DefaultAudio {
+    // Valid range for crest factor (peak / RMS) -- a sine-like, uncompressed
+    // sustained signal sits near 1; sharp transients (a snare hit) can reach
+    // several times their own RMS. Shared by every stage that touches crest
+    // factor (raw computation, smoothing, storage, and depth ranking) so
+    // retuning it can't drift out of sync between them.
+    inline constexpr auto crestFactorMin = 1.0f;
+    inline constexpr auto crestFactorMax = 6.0f;
+}

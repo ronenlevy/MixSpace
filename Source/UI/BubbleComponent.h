@@ -48,7 +48,11 @@ public:
     BubbleState& state;
     AudioAnalyzer audioAnalyzer;
 private:
-
+    // How far a fully decorrelated (widest) ellipse stretches relative to
+    // its radius -- used both to flatten the ellipse in paint() and to size
+    // this component's bounds large enough to contain the widest possible
+    // bubble without clipping. Named and shared so the two stay in sync.
+    static constexpr float maxWidthMultiplier = 4.7f;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BubbleComponent)
 };
