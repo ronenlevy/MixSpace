@@ -108,7 +108,7 @@ void BubbleComponent::paint (juce::Graphics& g)
         constexpr float maxForwardnessOpacity = 0.97f;
         const auto forwardnessOpacity = juce::jmap (state.getForwardness(),
             0.0f, 1.0f, minForwardnessOpacity, maxForwardnessOpacity);
-        const auto alpha = state.getAlpha() * forwardnessOpacity;
+        const auto alpha = forwardnessOpacity;
         const auto radius = state.getRadius();
         ///// ---------------------------- /////
 

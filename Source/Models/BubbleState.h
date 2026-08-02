@@ -36,11 +36,6 @@ public:
         return pan;
     }
 
-    float getAlpha() const
-    {
-        return juce::jlimit (0.0f, 1.0f, activity * confidence);
-    }
-
     float getRadius() const
     {
         return juce::jmap (volume, 0.0f, 1.0f, minRadius, maxRadius);
@@ -101,13 +96,11 @@ public:
     }
 
 private:
-    juce::String name = "Bubble";
-    juce::Colour colour = juce::Colours::orange;
+    juce::String name;
+    juce::Colour colour;
 
     float volume = 0.5f;
     float pan = 0.0f;
-    float activity = 1.0f;
-    float confidence = 1.0f;
     float frequency = 80.0f;
     float stereoCorrelation = 1.0f;
     float crestFactor = 1.0f;
