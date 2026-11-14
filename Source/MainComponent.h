@@ -5,6 +5,7 @@
 #include "NCAbackground/NcaEngine.h"
 #include "UI/TrackControlPanel.h"
 #include "UI/BubbleDepthPresenter.h"
+#include "UI/StudioMonitorComponent.h"
 
 //==============================================================================
 class MainComponent final : public juce::AudioAppComponent,
@@ -37,6 +38,8 @@ private:
 
     BubbleDepthPresenter bubbleDepthPresenter;
     TrackControlPanel trackControlPanel;
+    StudioMonitorComponent leftMonitor;
+    StudioMonitorComponent rightMonitor;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
 };

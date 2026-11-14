@@ -48,6 +48,8 @@ set(SourceFiles
         Source/UI/TrackStrip.cpp
         Source/UI/TrackControlPanel.h
         Source/UI/TrackControlPanel.cpp
+        Source/UI/StudioMonitorComponent.h
+        Source/UI/StudioMonitorComponent.cpp
         Source/Models/BubbleState.h
         Source/Constants/FileNames.h
         Source/Constants/DefaultValues.h

@@ -47,10 +47,10 @@
 MainComponent::MainComponent (std::unique_ptr<NcaEngine> ncaEngineToUse, std::vector<juce::File> stemFiles)
     : ncaEngine (std::move (ncaEngineToUse))
 {
-    // paint() always fully covers these bounds (NCA image or a flat fill),
-    // so JUCE never needs to composite whatever is behind this component --
-    // matters here since it's now nested a level deeper, under AppRoot.
     setOpaque (true);
+
+    addAndMakeVisible (leftMonitor);
+    addAndMakeVisible (rightMonitor);
 
     addAndMakeVisible (trackControlPanel);
 
@@ -60,7 +60,7 @@ MainComponent::MainComponent (std::unique_ptr<NcaEngine> ncaEngineToUse, std::ve
         loadWavFile (file);
 
     setAudioChannels(0, 2);
-    // this func triggers the timer Callback 30 in 1 second
+    // this func triggers the timer Callback 50 in 1 second
     startTimerHz(50);
 }
 
@@ -184,7 +184,14 @@ void MainComponent::paint (juce::Graphics& g)
 
 void MainComponent::resized()
 {
-    trackControlPanel.setBounds (getLocalBounds().removeFromBottom (Window::toolbarHeight));
+    trackControlPanel.setBounds (getLocalBounds().removeFromTop (Window::toolbarHeight));
+    auto monitorRow = getLocalBounds()
+        .withTrimmedTop (DefaultMonitor::topMargin)
+        .reduced (DefaultMonitor::horizontalMargin, 0)
+        .removeFromTop (DefaultMonitor::height);
+
+    leftMonitor.setBounds (monitorRow.removeFromLeft (DefaultMonitor::width));
+    rightMonitor.setBounds (monitorRow.removeFromRight (DefaultMonitor::width));
 
     for (auto& track : tracks)
     {

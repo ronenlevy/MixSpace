@@ -7,6 +7,13 @@ namespace Window
     inline constexpr auto toolbarHeight = 40;
 }
 
+namespace DefaultMonitor {
+    inline constexpr auto width = 105;
+    inline constexpr auto height = 150;
+    inline constexpr auto horizontalMargin = 50;
+    inline constexpr auto topMargin = 50;
+}
+
 namespace DefaultBubble {
     inline constexpr auto silenceThresholdVisibility = 0.01f;
 }
