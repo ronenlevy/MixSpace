@@ -79,6 +79,11 @@ const juce::String& AudioTrack::getName() const
     return bubbleStates.front()->getName();
 }
 
+juce::Colour AudioTrack::getColour() const
+{
+    return bubbleStates.front()->getColour();
+}
+
 std::vector<std::unique_ptr<BubbleComponent>>& AudioTrack::getBubbles()
 {
     return bubbles;
