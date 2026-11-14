@@ -7,7 +7,7 @@ class BubbleState
 {
 public:
     BubbleState() = default;
-    static constexpr float minRadius = 10.0f;
+    static constexpr float minRadius = 20.0f;
     static constexpr float maxRadius = 150.0f;
 
     void setName (juce::String newName)
