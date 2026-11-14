@@ -111,7 +111,9 @@ def separate_full_pipeline(name: str) -> list[Path]:
     output_dir = OUTPUT_STEMS_DIR / stem_name
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    print(f"[stage 1/2] Running '{PRIMARY_MODEL_KEY}' on '{source_file.name}' -> 6 stems", flush=True)
     run_model(source_file, PRIMARY_MODEL_KEY, output_dir)
+    print(f"[stage 1/2] Done.", flush=True)
 
     drums_file = output_dir / f"{DRUM_SPLIT_SOURCE_STEM}.wav"
     if not drums_file.is_file():
@@ -119,7 +121,10 @@ def separate_full_pipeline(name: str) -> list[Path]:
             f"Expected '{drums_file.name}' to be produced by '{PRIMARY_MODEL_KEY}' but it wasn't found."
         )
 
+    print(f"[stage 2/2] Running '{DRUM_SPLIT_MODEL_KEY}' on '{drums_file.name}' -> "
+          f"kick/snare/toms/hh/ride/crash", flush=True)
     run_model(drums_file, DRUM_SPLIT_MODEL_KEY, output_dir)
+    print(f"[stage 2/2] Done.", flush=True)
 
     # Only leaves of the separation tree should remain: 'drums' was split
     # further into kick/snare/toms/hh/ride/crash, so it is no longer a leaf.
