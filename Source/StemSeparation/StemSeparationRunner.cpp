@@ -1,4 +1,21 @@
 #include "StemSeparationRunner.h"
+#include <iostream>
+
+namespace
+{
+    void forwardOutputToConsole (juce::ChildProcess& process)
+    {
+        constexpr int bufferSize = 4096;
+        char buffer[bufferSize];
+        while (const auto bytesRead = process.readProcessOutput (buffer, bufferSize))
+        {
+            if (bytesRead < 0)
+                break;
+
+            std::cout.write (buffer, bytesRead).flush();
+        }
+    }
+}
 
 StemSeparationRunner::StemSeparationRunner()
     : juce::Thread ("StemSeparationRunner")
@@ -51,8 +68,8 @@ void StemSeparationRunner::run()
         juce::ChildProcess process;
         if (process.start (command))
         {
-            process.waitForProcessToFinish (-1);
-            success = (process.getExitCode() == 0);
+            forwardOutputToConsole (process);
+            success = process.waitForProcessToFinish (-1) && process.getExitCode() == 0;
         }
 
         resultFolder = projectRoot.getChildFile ("OutputStems").getChildFile (sourceFile.getFileNameWithoutExtension());

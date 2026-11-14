@@ -104,8 +104,8 @@ void BubbleComponent::paint (juce::Graphics& g)
         // Paint order (MainComponent reorders z-order with toFront() using
         // the same ranking) is the other half of that -- opacity alone can't
         // fake occlusion if a further-back bubble still paints on top.
-        constexpr float minForwardnessOpacity = 0.4f;
-        constexpr float maxForwardnessOpacity = 0.97f;
+        constexpr float minForwardnessOpacity = 0.82f;
+        constexpr float maxForwardnessOpacity = 1.0f;
         const auto forwardnessOpacity = juce::jmap (state.getForwardness(),
             0.0f, 1.0f, minForwardnessOpacity, maxForwardnessOpacity);
         const auto alpha = forwardnessOpacity;
@@ -119,11 +119,6 @@ void BubbleComponent::paint (juce::Graphics& g)
 
         const auto stereoCorrelation = state.getStereoCorrelation();
 
-        // High correlation (near +1) means the two channels are near-identical,
-        // i.e. a narrow/mono-like source -> circle. Low/negative correlation
-        // means a decorrelated, genuinely wide stereo source -> flattened ellipse.
-        // Boosted so it only takes a bit of real decorrelation to reach a fully
-        // flattened ellipse, instead of needing near-total decorrelation.
         constexpr float widthSensitivity = 3.0f;
         const auto decorrelation = juce::jlimit (0.0f, 1.0f,
             (1.0f - juce::jlimit (-1.0f, 1.0f, stereoCorrelation)) * 0.5f * widthSensitivity);
@@ -137,12 +132,11 @@ void BubbleComponent::paint (juce::Graphics& g)
             radius * 2.0f
         };
 
-        // Dense/vivid at the centre, fading toward pale near the rim --
-        // brightness stays constant (so it never drifts toward black);
-        // saturation and alpha drop instead. The gradient's reach is tied to
-        // the wider (horizontal) extent, not just the vertical radius, so
-        // flattened/wide ellipses fade across their full width instead of
-        // showing a small coloured core surrounded by flat white.
+        // Close to a flat, solid fill: the palette colour at the centre with
+        // only a slight softening of saturation and alpha toward the rim.
+        // The gradient's reach is tied to the wider (horizontal) extent, not
+        // just the vertical radius, so flattened/wide ellipses soften across
+        // their full width rather than around a small core.
         //
         // How much alpha survives out at the rim is also tied to forwardness:
         // overlaps between bubbles happen near the rim, not the centre, so a
@@ -150,25 +144,25 @@ void BubbleComponent::paint (juce::Graphics& g)
         // a forward bubble needs to stay solid out to its edge to actually
         // block what's behind it there, while a further-back bubble should
         // keep fading out, reinforcing that it sits behind.
-        constexpr float minRimAlphaRetention = 0.45f;
-        constexpr float maxRimAlphaRetention = 0.97f;
+        constexpr float minRimAlphaRetention = 0.9f;
+        constexpr float maxRimAlphaRetention = 1.0f;
         const auto rimAlphaRetention = juce::jmap (state.getForwardness(),
             0.0f, 1.0f, minRimAlphaRetention, maxRimAlphaRetention);
 
+        constexpr float rimSaturationScale = 0.9f;
         const auto baseColour = state.getColour();
         juce::ColourGradient centreToEdgeGradient (
-            baseColour.withSaturation (1.0f).withAlpha (alpha), centre.x, centre.y,
-            baseColour.withSaturation (0.3f).withAlpha (alpha * rimAlphaRetention),
+            baseColour.withAlpha (alpha), centre.x, centre.y,
+            baseColour.withMultipliedSaturation (rimSaturationScale).withAlpha (alpha * rimAlphaRetention),
             centre.x + radius * widthMultiplier, centre.y,
             true);
 
         g.setGradientFill (centreToEdgeGradient);
         g.fillEllipse (bubbleBounds);
 
-        g.setColour (juce::Colours::white.withAlpha (alpha));
-        g.drawEllipse (bubbleBounds, juce::jmax (1.0f, radius * 0.02f));
         g.setColour (juce::Colours::white);
-        g.setFont (juce::jmax (10.0f, radius * 0.3f));
+        constexpr float minLabelFontHeight = 20.0f;
+        g.setFont (juce::jmax (minLabelFontHeight, radius * 0.3f));
         g.drawFittedText (state.getName(),
                           bubbleBounds.toNearestInt(),
                           juce::Justification::centred,
