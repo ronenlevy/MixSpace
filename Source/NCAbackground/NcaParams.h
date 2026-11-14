@@ -1,13 +1,8 @@
 #pragma once
-
 #include <juce_core/juce_core.h>
 #include "../Constants/DefaultValues.h"
 
-/**
- * Live-tunable parameters for the Texture NCA background. NcaEngine only
- * ever reads this; whoever wants to change the background's behaviour
- * only ever writes to it.
- */
+
 class NcaParams
 {
 public:

@@ -83,7 +83,7 @@ void MainComponent::loadWavFile (const juce::File& file)
         return;
 
     // Create a new AudioTrack that owns the playback and analysis logic.
-    // Colour index is this track's position in load order, so colours are
+    // Color index is this track's position in load order, so colours are
     // assigned from the fixed palette in a stable, predictable sequence.
     auto track = std::make_unique<AudioTrack> (std::move (reader), file.getFileName(), (int) tracks.size());
 
@@ -134,8 +134,6 @@ void MainComponent::releaseResources()
 //==============================================================================
 void MainComponent::timerCallback()
 {
-    // remember - there might be more than of bubble for a track in the future so we update
-    // for every track - for every bubble in a track
     std::vector<BubbleComponent*> allBubbles;
 
     for (auto& track : tracks)
@@ -157,10 +155,6 @@ void MainComponent::timerCallback()
         }
     }
 
-    // Ranks the bubbles front-to-back and reorders their z-order so the most
-    // "forward" ones paint on top, actually occluding what's behind them --
-    // if that reordering happened, the toolbar needs to be re-raised above
-    // the bubbles again to stay clickable.
     if (bubbleDepthPresenter.apply (allBubbles))
         trackControlPanel.toFront (false);
 
@@ -173,7 +167,7 @@ void MainComponent::timerCallback()
         repaint();
     }
 }
-//==============================================================================
+
 void MainComponent::paint (juce::Graphics& g)
 {
     if (ncaEngine != nullptr)

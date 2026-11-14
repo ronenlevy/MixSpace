@@ -26,9 +26,6 @@ private:
     static constexpr float freqSmoothCoeff = 0.03f;
     static constexpr float stereoCorrelationSmoothCoeff = 0.08f;
 
-    // A-weighting (IEC 61672) pole frequencies and reference offset, used by
-    // loudnessWeightFor to approximate how loud a given frequency sounds to
-    // human ears relative to 1kHz.
     static constexpr float aWeightingPole1 = 20.6f;
     static constexpr float aWeightingPole2 = 107.7f;
     static constexpr float aWeightingPole3 = 737.9f;

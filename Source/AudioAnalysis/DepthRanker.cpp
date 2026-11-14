@@ -38,11 +38,6 @@ std::vector<DepthRankResult> DepthRanker::computeForwardness (const std::vector<
 
     for (size_t i = 0; i < cues.size(); ++i)
     {
-        // Deviation from the current set's average, scaled by a fixed
-        // sensitivity -- not stretched to always span the full [0, 1] range,
-        // so tracks that are genuinely close in score stay close instead of
-        // the loudest/quietest of whatever's currently playing always being
-        // forced to the extremes.
         const auto target = juce::jlimit (0.0f, 1.0f, 0.5f + (raw[i] - mean) * scoreSensitivity);
 
         smoothedVisual[i] += (target - smoothedVisual[i]) * visualSmoothCoeff;

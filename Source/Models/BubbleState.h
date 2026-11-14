@@ -81,10 +81,6 @@ public:
         return crestFactor;
     }
 
-    // Relative front-to-back rank among the currently active bubbles, in
-    // [0, 1] -- 1 is the most "forward". Computed across all tracks at once
-    // by DepthRanker, so BubbleState just holds the result; it can't compute
-    // this itself since it only knows about one track.
     void setForwardness (float newForwardness)
     {
         forwardness = juce::jlimit (0.0f, 1.0f, newForwardness);

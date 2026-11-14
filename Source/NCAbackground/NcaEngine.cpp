@@ -14,7 +14,6 @@ NcaEngine::NcaEngine (const juce::File& onnxModelFile, int gridSize)
 {
 }
 
-// Uniform per-cell speed: every cell in the grid uses the same baseline rate.
 void NcaEngine::computeRateMap()
 {
     std::fill (rateMap.begin(), rateMap.end(), params.getBaselineSpeed());
@@ -25,7 +24,6 @@ void NcaEngine::step()
     const int h = size, w = size;
     computeRateMap();
 
-    // run the trained delta model
     const char* inputNames[] = { "state" };
     const char* outputNames[] = { "delta" };
 
@@ -34,7 +32,6 @@ void NcaEngine::step()
     auto outputs = session.Run (Ort::RunOptions { nullptr }, inputNames, &inputTensor, 1, outputNames, 1);
     const float* delta = outputs[0].GetTensorData<float>();
 
-    // stochastic per-cell update, gated by the per-cell rate
     for (int row = 0; row < h; ++row)
     {
         for (int col = 0; col < w; ++col)

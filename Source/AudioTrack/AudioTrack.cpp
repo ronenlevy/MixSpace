@@ -29,10 +29,8 @@ void AudioTrack::prepareToPlay (int samplesPerBlockExpected, double sampleRate)
     currentSampleRate = sampleRate;
     transportSource.prepareToPlay (samplesPerBlockExpected, sampleRate);
 
-    /// /////////////////////////////////////////////////////////////////
     fifoIndex = 0;
     nextFFTBlockReady = false;
-    /// /////////////////////////////////////////////////////////////////
 }
 
 void AudioTrack::getNextAudioBlock (const juce::AudioSourceChannelInfo& bufferToFill)
@@ -155,10 +153,6 @@ void AudioTrack::updateLevel (float peakRms)
 
 void AudioTrack::updateCrestFactor (const PeakMeasurement& peaks)
 {
-    // Crest factor (peak / RMS) approximates how transient this block is: a
-    // sharp attack (snare, pluck) has a peak well above its RMS, a sustained
-    // or heavily compressed sound has peak close to RMS. Used downstream as
-    // a depth cue -- sharper transients read as more "forward" in a mix.
     const auto crestFactor = peaks.rms > 0.0f ? peaks.magnitude / peaks.rms : 1.0f;
     currentCrestFactor.store (juce::jlimit (DefaultAudio::crestFactorMin, DefaultAudio::crestFactorMax, crestFactor));
 }
@@ -228,8 +222,6 @@ void AudioTrack::updateDominantFrequency (const juce::AudioSourceChannelInfo& bu
 
     nextFFTBlockReady = false;
 
-    // Skip near-silent blocks so the estimate holds its last value instead
-    // of chasing noise floor bins (the bubble is hidden below this level anyway).
     if (peakRms >= DefaultBubble::silenceThresholdVisibility)
         currentFreq.store (computeDominantFrequency());
 }
@@ -279,11 +271,6 @@ float AudioTrack::computeDominantFrequency()
         }
     }
 
-    // Octave-error mitigation: raw peak-picking tends to lock onto a strong
-    // overtone instead of the fundamental on harmonically rich tones (bass,
-    // vocals, guitar). Prefer the lowest local peak that is still strong
-    // enough to plausibly be the fundamental, falling back to the global
-    // peak for noisy/percussive content that has no such earlier peak.
     auto chosenBin = globalPeakBin;
     const auto strongEnoughThreshold = globalPeakMagnitude * fundamentalMagnitudeRatio;
 
@@ -306,10 +293,6 @@ float AudioTrack::computeDominantFrequency()
 
 float AudioTrack::interpolatePeakBin (int bin) const noexcept
 {
-    // Quadratic interpolation on the log-magnitude spectrum around the peak
-    // bin, for sub-bin frequency precision (a plain bin index is ~21.5 Hz
-    // wide at 2048 samples / 44.1 kHz, coarse relative to a semitone in the
-    // bass register).
     constexpr auto logEpsilon = 1.0e-9f;
 
     const auto y0 = std::log (fftData[(size_t) bin - 1] + logEpsilon);

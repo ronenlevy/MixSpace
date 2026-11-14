@@ -24,8 +24,6 @@ StemSeparationRunner::StemSeparationRunner()
 
 StemSeparationRunner::~StemSeparationRunner()
 {
-    // Note: if separation is still running, this blocks app shutdown until
-    // the external process finishes -- acceptable for now, not handled.
     stopThread (-1);
 }
 

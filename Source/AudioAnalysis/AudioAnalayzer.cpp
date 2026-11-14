@@ -2,11 +2,7 @@
 #include "../Constants/DefaultValues.h"
 #include <cmath>
 
-// A-weighting: standard approximation of how loud a given frequency sounds
-// to human ears relative to 1kHz (equal-loudness/Fletcher-Munson curve), so
-// a quiet bass or treble hit doesn't read as visually "as loud" as an
-// equally quiet midrange sound. Clamped so it shapes size directionally
-// without ever making a track disappear entirely.
+
 float AudioAnalyzer::loudnessWeightFor (float frequencyHz)
 {
     const auto f2 = frequencyHz * frequencyHz;
@@ -51,11 +47,6 @@ float AudioAnalyzer::analyzeStereoCorrelation (float currentStereoCorrelation)
 
 float AudioAnalyzer::analyzeCrestFactor (float currentCrestFactor)
 {
-    // Same fast-attack/slow-release shape as analyzeVolume, not the flat
-    // smoothing used for stereo correlation -- crest factor is a spiky,
-    // transient-driven signal like volume, not a slowly-drifting one like
-    // stereo width. Flat smoothing was crushing genuine transient spikes
-    // (e.g. a snare hit) almost as fast as they appeared.
     const auto target = juce::jlimit (DefaultAudio::crestFactorMin, DefaultAudio::crestFactorMax, currentCrestFactor);
     const auto coeff = target > smoothedCrestFactor ? attackCoeff : releaseCoeff;
     smoothedCrestFactor += (target - smoothedCrestFactor) * coeff;

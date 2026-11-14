@@ -68,21 +68,14 @@ private:
     void updateStereoCorrelation (const juce::AudioSourceChannelInfo& bufferToFill);
     void updateDominantFrequency (const juce::AudioSourceChannelInfo& bufferToFill, float peakRms);
 
-    /// /////////////////////////////////////////////////////////////////
-    /// AI add this segment for a better way to measure the frequency ///
-    /// /////////////////////////////////////////////////////////////////
-    // Dominant-frequency detection (replaces the old Zero Crossing Rate estimate).
     void pushNextSampleIntoFifo (float sample) noexcept;
     float computeDominantFrequency();
     float interpolatePeakBin (int bin) const noexcept;
 
-    // Dominant-frequency detection via FFT peak-picking (mono, left channel).
     static constexpr int fftOrder = 11;
     static constexpr int fftSize = 1 << fftOrder;
     static constexpr float minDominantFrequencyHz = 20.0f;
     static constexpr float maxDominantFrequencyHz = 20000.0f;
-    // How strong (relative to the global peak) an earlier, lower-frequency peak
-    // must be to be treated as the fundamental instead of a stronger harmonic.
     static constexpr float fundamentalMagnitudeRatio = 0.4f;
 
     juce::dsp::FFT forwardFFT { fftOrder };
@@ -92,8 +85,6 @@ private:
     std::array<float, (size_t) fftSize * 2> fftData {};
     int fifoIndex = 0;
     bool nextFFTBlockReady = false;
-    /// /////////////////////////////////////////////////////////////////
-    /// /////////////////////////////////////////////////////////////////
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioTrack)
 };

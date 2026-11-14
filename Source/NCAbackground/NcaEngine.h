@@ -7,24 +7,14 @@
 #include <vector>
 #include "NcaParams.h"
 
-/**
- * Runs the trained Texture NCA model (exported to model.onnx) forward in
- * time. Owns the evolving state grid and the ONNX Runtime session; knows
- * nothing about where its output ends up on screen.
- */
+
 class NcaEngine
 {
 public:
     NcaEngine (const juce::File& onnxModelFile, int gridSize);
 
-    /// Advances the grid by exactly one micro-step, using the current params.
     void step();
-
-    /// Advances the grid by one frame's worth of micro-steps
-    /// (NcaParams::stepsPerFrame), using the current params.
     void advanceFrame();
-
-    /// Renders the current grid state (first 3 channels + 0.5) as an RGB image.
     juce::Image renderToImage() const;
 
     void setBaselineSpeed (float newSpeed) { params.setBaselineSpeed (newSpeed); }
@@ -38,11 +28,8 @@ private:
     NcaParams params;
 
     int size;
-    std::vector<float> state;        // chn * size * size, NCHW-like layout
+    std::vector<float> state;
     std::vector<int64_t> shape;
-
-    // scratch buffer for computeRateMap, reused every step to avoid
-    // reallocating a size*size float vector on every single call
     std::vector<float> rateMap;
 
     Ort::Env env;
