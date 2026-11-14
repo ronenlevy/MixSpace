@@ -71,7 +71,6 @@ MainComponent::~MainComponent()
     shutdownAudio();
 }
 
-//==============================================================================
 void MainComponent::loadWavFile (const juce::File& file)
 {
     // Create a reader that can decode the audio file.
@@ -108,7 +107,6 @@ void MainComponent::loadWavFile (const juce::File& file)
     tracks.push_back (std::move (track));
 }
 
-//==============================================================================
 void MainComponent::prepareToPlay (int samplesPerBlockExpected, double sampleRate)
 {
     mixerSource.prepareToPlay (samplesPerBlockExpected, sampleRate);
@@ -131,7 +129,6 @@ void MainComponent::releaseResources()
     mixerSource.releaseResources();
 }
 
-//==============================================================================
 void MainComponent::timerCallback()
 {
     std::vector<BubbleComponent*> allBubbles;

@@ -7,7 +7,7 @@
 #include "UI/BubbleDepthPresenter.h"
 #include "UI/StudioMonitorComponent.h"
 
-//==============================================================================
+
 class MainComponent final : public juce::AudioAppComponent,
                              private juce::Timer
 {
@@ -15,21 +15,17 @@ public:
     MainComponent (std::unique_ptr<NcaEngine> ncaEngineToUse, std::vector<juce::File> stemFiles);
     ~MainComponent() override;
 
-    //==============================================================================
     void paint (juce::Graphics&) override;
     void resized() override;
 
-    //==============================================================================
     void prepareToPlay (int samplesPerBlockExpected, double sampleRate) override;
     void getNextAudioBlock (const juce::AudioSourceChannelInfo& bufferToFill) override;
     void releaseResources() override;
 
 private:
-    //==============================================================================
     void loadWavFile (const juce::File& file);
     void timerCallback() override;
 
-    //==============================================================================
     juce::AudioFormatManager formatManager;
     juce::MixerAudioSource mixerSource;
     std::vector<std::unique_ptr<AudioTrack>> tracks;

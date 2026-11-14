@@ -9,7 +9,6 @@ public:
     const juce::String getApplicationVersion() override    { return "0.0.1"; }
     bool moreThanOneInstanceAllowed() override              { return true; }
 
-    //==============================================================================
     void initialise (const juce::String& commandLine) override
     {
         juce::ignoreUnused (commandLine);
@@ -22,7 +21,6 @@ public:
         mainWindow = nullptr;
     }
 
-    //==============================================================================
     void systemRequestedQuit() override
     {
         quit();
@@ -33,7 +31,6 @@ public:
         juce::ignoreUnused (commandLine);
     }
 
-    //==============================================================================
     class MainWindow final : public juce::DocumentWindow
     {
     public:
@@ -68,5 +65,4 @@ private:
     std::unique_ptr<MainWindow> mainWindow;
 };
 
-//==============================================================================
 START_JUCE_APPLICATION (MixSpaceApplication)
