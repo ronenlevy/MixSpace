@@ -6,8 +6,9 @@ TrackStrip::TrackStrip (AudioTrack& trackToControl)
     setLookAndFeel (&lookAndFeel);
 
     muteButton.setClickingTogglesState (true);
-    muteButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff1c2530));
-    muteButton.setColour (juce::TextButton::buttonOnColourId, juce::Colours::red);
+    muteButton.setColour (juce::TextButton::buttonColourId, track.getColour());
+    muteButton.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff8a8a8a));
+    muteButton.getProperties().set (GlassButtonLookAndFeel::strongFillProperty, true);
     muteButton.setColour (juce::TextButton::textColourOffId, juce::Colours::white);
     muteButton.setColour (juce::TextButton::textColourOnId, juce::Colours::white);
     muteButton.onClick = [this] { track.setMuted (muteButton.getToggleState()); };
