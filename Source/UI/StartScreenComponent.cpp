@@ -1,5 +1,4 @@
 #include "StartScreenComponent.h"
-#include "../AudioTrack/TrackColourPalette.h"
 
 StartScreenComponent::StartScreenComponent (std::unique_ptr<NcaEngine> ncaEngineToUse)
     : ncaEngine (std::move (ncaEngineToUse))
@@ -7,13 +6,8 @@ StartScreenComponent::StartScreenComponent (std::unique_ptr<NcaEngine> ncaEngine
     setOpaque (true);
     setLookAndFeel (&lookAndFeel);
 
-    const auto secondaryButtonColour = juce::Colour (0xff1c2530);
-
-    // The button that actually launches you into the mix visualization is
-    // tinted with a colour from that visualization's own palette (sky blue),
-    // instead of an unrelated accent colour -- a small, deliberate callback
-    // rather than a generic "primary CTA" colour.
-    const auto accentColour = TrackColourPalette::colourFor (1);
+    const auto secondaryButtonColour = GlassButtonLookAndFeel::neutralFill;
+    const auto primaryButtonColour = juce::Colour (0xff9e9e9e);
 
     const auto secondaryTextColour = juce::Colours::white.withAlpha (0.75f);
 
@@ -53,9 +47,10 @@ StartScreenComponent::StartScreenComponent (std::unique_ptr<NcaEngine> ncaEngine
     separationStatusLabel.setJustificationType (juce::Justification::centred);
     addAndMakeVisible (separationStatusLabel);
 
-    startButton.setColour (juce::TextButton::buttonColourId, accentColour);
+    startButton.setColour (juce::TextButton::buttonColourId, primaryButtonColour);
     startButton.setColour (juce::TextButton::textColourOffId, juce::Colours::white);
-    startButton.getProperties().set ("isPrimary", true);
+    startButton.getProperties().set (GlassButtonLookAndFeel::strongFillProperty, true);
+    startButton.getProperties().set (GlassButtonLookAndFeel::plainOnHoverProperty, true);
     startButton.onClick = [this]
     {
         if (onStartClicked != nullptr)
