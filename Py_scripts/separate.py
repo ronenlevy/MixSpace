@@ -28,8 +28,6 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-# Make sure the venv's bin dir (which holds the ffmpeg symlink) is on PATH,
-# regardless of how this script was invoked.
 VENV_BIN_DIR = str(Path(sys.executable).parent)
 os.environ["PATH"] = VENV_BIN_DIR + os.pathsep + os.environ.get("PATH", "")
 MODELS_DIR = PROJECT_ROOT / "Models"
@@ -38,8 +36,6 @@ MODELS_MANIFEST = MODELS_DIR / "models.json"
 
 SUPPORTED_EXTENSIONS = [".wav", ".mp3", ".flac", ".ogg", ".opus", ".m4a", ".aiff", ".ac3"]
 
-# The --full pipeline: run this model on the song, then further split the
-# stem named DRUM_SPLIT_SOURCE_STEM it produces using the drum-splitting model.
 PRIMARY_MODEL_KEY = "htdemucs_6s"
 DRUM_SPLIT_MODEL_KEY = "mdx_drum"
 DRUM_SPLIT_SOURCE_STEM = "drums"
@@ -62,12 +58,6 @@ def find_source_file(name: str) -> Path:
 
 
 def resolve_source(name_or_path: str) -> tuple[Path, str]:
-    """Resolves the audio source file and the stem name used for the output
-    folder. Accepts either a bare name (looked up in PROJECT_ROOT, as
-    find_source_file always has) or a full path to an audio file anywhere
-    on disk -- either way, the output folder is named after the file's own
-    base name, never the full path.
-    """
     as_path = Path(name_or_path)
     if as_path.is_absolute():
         if not as_path.is_file():
@@ -77,7 +67,6 @@ def resolve_source(name_or_path: str) -> tuple[Path, str]:
 
 
 def run_model(source_file: Path, model_key: str, output_dir: Path) -> list[Path]:
-    """Runs one model on one input file, writing clean-named stems into output_dir."""
     from audio_separator.separator import Separator
 
     models_by_key = load_models_manifest()
@@ -126,8 +115,6 @@ def separate_full_pipeline(name: str) -> list[Path]:
     run_model(drums_file, DRUM_SPLIT_MODEL_KEY, output_dir)
     print(f"[stage 2/2] Done.", flush=True)
 
-    # Only leaves of the separation tree should remain: 'drums' was split
-    # further into kick/snare/toms/hh/ride/crash, so it is no longer a leaf.
     drums_file.unlink()
 
     return sorted(output_dir.glob("*.wav"))

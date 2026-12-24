@@ -48,10 +48,6 @@ DepthCue BubbleComponent::currentDepthCue() const
 
 void BubbleComponent::updatePositionByPanning (juce::Rectangle<int> parentBounds)
 {
-    // Large enough to contain the biggest possible bubble without JUCE
-    // clipping the ellipse to the component's own bounds -- derived from
-    // BubbleState::maxRadius and maxWidthMultiplier (the same values paint()
-    // uses), plus a small margin.
     constexpr int sizeMargin = 10;
     const int bubbleWidth = (int) (BubbleState::maxRadius * 2.0f * maxWidthMultiplier) + sizeMargin;
     const int bubbleHeight = (int) (BubbleState::maxRadius * 2.0f) + sizeMargin;
@@ -75,14 +71,10 @@ void BubbleComponent::updatePositionByFrequency (juce::Rectangle<int> parentBoun
     const auto freq = state.getFrequency();
 
     const float minFreq = 20.0f;
-    const float maxFreq = 15000.0f; // not the  full range of human hearing (maybe ill change to 20k in the future)
+    const float maxFreq = 15000.0f;
 
     const auto limitedFreq = juce::jlimit (minFreq, maxFreq, freq);
 
-    // Logarithmic scale: pitch perception is logarithmic (equal ratios, not
-    // equal differences), so map log-frequency to Y rather than raw Hz.
-    // Mapped to the bubble's centre (not its top-left corner), so it can
-    // actually reach the true top/bottom edges of the window.
     const auto centreY = juce::jmap (std::log (limitedFreq),
                                      std::log (minFreq), std::log (maxFreq),
                                      static_cast<float> (parentBounds.getHeight()), 0.0f);
@@ -95,26 +87,14 @@ void BubbleComponent::updatePositionByFrequency (juce::Rectangle<int> parentBoun
 void BubbleComponent::paint (juce::Graphics& g)
 {
     if (visible) {
-        ///// just initiate the alpha and radius to //////
-        ///// not call the function every time in the scope /////
-        // Forwardness (relative front-to-back rank among currently active
-        // tracks, from DepthRanker via MainComponent) drives how opaque the
-        // bubble is: more "forward" stays closer to solid so it can actually
-        // cover what's behind it, not just look a bit less see-through.
-        // Paint order (MainComponent reorders z-order with toFront() using
-        // the same ranking) is the other half of that -- opacity alone can't
-        // fake occlusion if a further-back bubble still paints on top.
         constexpr float minForwardnessOpacity = 0.82f;
         constexpr float maxForwardnessOpacity = 1.0f;
         const auto forwardnessOpacity = juce::jmap (state.getForwardness(),
             0.0f, 1.0f, minForwardnessOpacity, maxForwardnessOpacity);
         const auto alpha = forwardnessOpacity;
         const auto radius = state.getRadius();
-        ///// ---------------------------- /////
 
-        ///// this will change when panning /////
         const auto centre = getLocalBounds().toFloat().getCentre();
-        ///// ---------------------------- /////
 
 
         const auto stereoCorrelation = state.getStereoCorrelation();
@@ -132,18 +112,6 @@ void BubbleComponent::paint (juce::Graphics& g)
             radius * 2.0f
         };
 
-        // Close to a flat, solid fill: the palette colour at the centre with
-        // only a slight softening of saturation and alpha toward the rim.
-        // The gradient's reach is tied to the wider (horizontal) extent, not
-        // just the vertical radius, so flattened/wide ellipses soften across
-        // their full width rather than around a small core.
-        //
-        // How much alpha survives out at the rim is also tied to forwardness:
-        // overlaps between bubbles happen near the rim, not the centre, so a
-        // fixed rim fade would undercut occlusion right where it matters --
-        // a forward bubble needs to stay solid out to its edge to actually
-        // block what's behind it there, while a further-back bubble should
-        // keep fading out, reinforcing that it sits behind.
         constexpr float minRimAlphaRetention = 0.9f;
         constexpr float maxRimAlphaRetention = 1.0f;
         const auto rimAlphaRetention = juce::jmap (state.getForwardness(),

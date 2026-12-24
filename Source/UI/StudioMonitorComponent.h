@@ -1,12 +1,6 @@
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
 
-/**
- * A stylised 2-way studio monitor (cabinet outline, tweeter, woofer) drawn
- * to fill whatever bounds it is given. Purely decorative: it marks where the
- * left and right speakers sit in the mix space, and never takes mouse
- * clicks. Where it goes and how big it is are its owner's decision.
- */
 class StudioMonitorComponent : public juce::Component
 {
 public:

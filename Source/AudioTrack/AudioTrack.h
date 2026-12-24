@@ -7,8 +7,6 @@
 #include "../UI/BubbleComponent.h"
 #include "../Models/BubbleState.h"
 
-// One block's peak RMS and peak sample magnitude -- the shared measurement
-// behind both currentLevel and crest factor, so they're only scanned once.
 struct PeakMeasurement
 {
     float rms = 0.0f;

@@ -7,7 +7,7 @@ public:
     static inline const juce::Identifier strongFillProperty { "strongFill" };
     static inline const juce::Identifier plainOnHoverProperty { "plainOnHover" };
 
-    static inline const juce::Colour neutralFill { 0xff303030 };    // The dark grey
+    static inline const juce::Colour neutralFill { 0xff303030 };
 
     void drawButtonBackground (juce::Graphics& g, juce::Button& button,
                                 const juce::Colour& backgroundColour,

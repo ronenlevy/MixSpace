@@ -27,10 +27,6 @@ bool BubbleDepthPresenter::apply (const std::vector<BubbleComponent*>& bubbles)
     for (auto index : paintOrder)
         newPaintOrder.push_back (bubbles[index]);
 
-    // Reordering z-order (toFront()) is real work on components this large,
-    // and near-tied forwardness scores can otherwise flip order every frame
-    // even with smoothing on the score itself -- so only touch z-order when
-    // the order actually changed, not on every tick regardless.
     if (newPaintOrder == lastPaintOrder)
         return false;
 

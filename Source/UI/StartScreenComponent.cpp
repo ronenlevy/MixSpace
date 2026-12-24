@@ -76,13 +76,6 @@ void StartScreenComponent::paint (juce::Graphics& g)
     else
         g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
 
-    // Pre-rendered, genuinely blurred glow (see rebuildControlsGlow()) --
-    // same size, padding and density as the plain rectangle version (that
-    // part was right), just with a soft edge instead of a crisp
-    // mathematical boundary. A flat rectangle, and a ring of crisp
-    // overlapping circles, both read as a flat vector shape sitting on top
-    // of a painterly background rather than something that belongs in the
-    // scene -- an actual soft edge is what was missing.
     g.drawImage (controlsGlow, controlsGlowBounds, juce::RectanglePlacement::fillDestination);
 }
 
@@ -91,8 +84,8 @@ void StartScreenComponent::rebuildControlsGlow()
     constexpr float peakAlpha = 0.09f;
     constexpr float cornerRadius = 28.0f;
     constexpr float padding = 32.0f;
-    constexpr float blurMargin = 150.0f; // room for the soft edge to fade out into, beyond the shape itself
-    constexpr float downscaleFactor = 0.018f; // smaller = a softer/blurrier edge once scaled back up
+    constexpr float blurMargin = 150.0f;
+    constexpr float downscaleFactor = 0.018f;
 
     const auto shapeBounds = controlsArea.toFloat().expanded (padding);
     controlsGlowBounds = shapeBounds.expanded (blurMargin);
@@ -153,9 +146,6 @@ void StartScreenComponent::timerCallback()
 
 void StartScreenComponent::chooseFolder()
 {
-    // Native panel. Opening it briefly pauses the NCA background's timer --
-    // that's inherent to how macOS presents the panel, not something in our
-    // own code; tried and ruled out working around it (see conversation).
     fileChooser = std::make_unique<juce::FileChooser> ("Choose a folder with stems to work on");
 
     constexpr auto chooserFlags = juce::FileBrowserComponent::openMode
