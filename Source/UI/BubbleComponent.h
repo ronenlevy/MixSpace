@@ -34,6 +34,8 @@ public:
 
     void resized() override;
 
+    DepthCue currentDepthCue() const;
+
     bool visible = false;
     BubbleState& state;
     AudioAnalyzer audioAnalyzer;
